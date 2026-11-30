@@ -3,6 +3,6 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "build": "node -e \"const fs=require('fs'); fs.mkdirSync('dist',{recursive:true}); fs.copyFileSync('index.html','dist/index.html'); if(fs.existsSync('logo.png')) fs.copyFileSync('logo.png','dist/logo.png'); if(fs.existsSync('gerbang-sukaregang.jpg')) fs.copyFileSync('gerbang-sukaregang.jpg','dist/gerbang-sukaregang.jpg'); console.log('Build completed successfully!');\""
+    "build": "node -e \"const fs=require('fs'); ['dist','build','public','out'].forEach(dir => { if(!fs.existsSync(dir)) fs.mkdirSync(dir, {recursive:true}); const files = ['index.html','manifest.json','sw.js','logo.png','logo.jpg','logo-shield.png','logo-heritage.png','gerbang-sukaregang.jpg','gerbang-sukaregang.png']; files.forEach(f => { if(fs.existsSync(f)) { fs.copyFileSync(f, dir + '/' + f); } }); }); console.log('Sukaregang Discovery: Build successfully generated output in dist/, build/, public/, out/!');\""
   }
 }

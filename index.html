@@ -1457,7 +1457,15 @@ ${bookingNote ? `💬 *Catatan Khusus:* ${bookingNote}\n\n` : ''}Mohon konfirmas
       // =======================================================================
       // 1. RENDER: LANDING PAGE STANDALONE (TANPA NAVIGASI)
       // =======================================================================
-      // Pop up otomatis di Beranda telah dihilangkan sesuai instruksi pengguna (tanpa pop up mengganggu)
+      // Auto-trigger promo modal pop up saat masuk ke Beranda
+      useEffect(() => {
+        if (currentRoute === 'beranda') {
+          const t = setTimeout(() => {
+            setIsAdPromoOpen(true);
+          }, 700);
+          return () => clearTimeout(t);
+        }
+      }, [currentRoute]);
 
       // Portal Admin Terkunci (Membutuhkan PIN / Kata Sandi)
       const handleLockedAdminAccess = () => {
