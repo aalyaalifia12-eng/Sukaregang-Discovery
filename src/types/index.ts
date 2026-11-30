@@ -20,21 +20,58 @@ export interface UserProfile {
   id: string;
   name: string;
   email: string;
+  phone: string; // Nomor WhatsApp
   role: 'admin' | 'member';
   avatarUrl: string;
-  phone?: string;
   joinDate: string;
+}
+
+export interface TourGuide {
+  id: string;
+  name: string;
+  gender: 'Laki-laki (Cowok)';
+  phone: string;
+  waNumber: string; // clean digits for wa.me
+  specialty: string;
+  rating: string;
+  experience: string;
+  avatarUrl: string;
+  description: string;
+}
+
+export interface TourDestination {
+  id: string;
+  name: string;
+  category: 'Pabrik Kulit' | 'Pusat Belanja' | 'Showroom Mitra';
+  googleMapsUrl: string;
+  address: string;
+  description: string;
+  coordinates: [number, number];
+  imageUrl: string;
+}
+
+export interface VideoContent {
+  id: string;
+  title: string;
+  category: 'Sejarah Garut' | 'Pembuatan Sepatu' | 'Bahan Dasar & Pabrik' | 'Wisata Belanja';
+  youtubeId: string;
+  embedUrl: string;
+  originalUrl: string;
+  duration: string;
+  description: string;
+  thumbnailUrl: string;
 }
 
 export interface ExplorationLocation {
   id: string;
   name: string;
-  category: 'Sentra Industri' | 'Landmark' | 'Edukasi' | 'Toko Mitra';
-  coordinates: [number, number]; // [lat, lng]
+  category: 'Sentra Industri' | 'Landmark' | 'Edukasi' | 'Toko Mitra' | 'Pabrik Kulit' | 'Pusat Belanja';
+  coordinates: [number, number];
   address: string;
   description: string;
   imageUrl: string;
   visitorTip: string;
+  googleMapsUrl?: string;
 }
 
 export interface LeatherMaterial {
