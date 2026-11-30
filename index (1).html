@@ -1,0 +1,2854 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2B1A10">
+  <meta name="description" content="Sukaregang Discovery - Platform Wisata Edukasi, Sentra Kerajinan Kulit Garut, Katalog DOMUSA LEATHER, Workshop Pengrajin, dan Pemesanan Tour Guide">
+  <title>Sukaregang Discovery - Sentra Kerajinan Kulit Asli Garut</title>
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="apple-touch-icon" href="./logo.png">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React 18 & ReactDOM CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel Standalone for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Google Fonts: Playfair Display / Cinzel (Serif) & Plus Jakarta Sans (Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            creamBg: '#FAF6F0',        // Latar krem hangat
+            ivoryCard: '#FFFDF9',      // Kartu putih gading
+            cognac: '#6B3E26',         // Cokelat kulit cognac
+            espresso: '#2B1A10',       // Cokelat espresso gelap
+            goldAntique: '#C89656',    // Garis aksen jahitan emas antik
+            goldAccent: '#DFB15B',     // Highlight emas cerah
+            leatherTan: '#A05D3B',     // Warna kulit tan
+            charcoal: '#1F1815',
+          },
+          fontFamily: {
+            serif: ['Playfair Display', 'Cinzel', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'leather': '0 10px 25px -5px rgba(43, 26, 16, 0.12), 0 8px 10px -6px rgba(43, 26, 16, 0.08)',
+            'leather-lg': '0 20px 35px -10px rgba(43, 26, 16, 0.2), 0 10px 15px -5px rgba(43, 26, 16, 0.1)',
+            'gold-glow': '0 0 25px rgba(200, 150, 86, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Subtle Leather Texture Pattern */
+    .leather-texture {
+      background-color: #FFFDF9;
+      background-image: radial-gradient(#6B3E26 0.75px, transparent 0.75px), radial-gradient(#C89656 0.75px, #FFFDF9 0.75px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+
+    /* Stitched Leather Border */
+    .border-stitched {
+      border: 2px dashed #C89656;
+      box-shadow: inset 0 0 0 2px #FAF6F0;
+    }
+
+    .border-stitched-gold {
+      border: 1.5px dashed #DFB15B;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF6F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C89656;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6B3E26;
+    }
+
+    /* Smooth page animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Hide scrollbars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-[#FAF6F0] text-[#2B1A10] antialiased selection:bg-[#C89656] selection:text-white min-h-screen flex flex-col">
+  <div id="root" class="flex-1 flex flex-col w-full"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // Pure React Native SVG Icon Map (Cepat, Ringan & 100% Bebas Crash)
+    const ICON_PATHS = {
+      'home': 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10',
+      'book-open': 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',
+      'shopping-bag': 'M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z M3 6h18 M16 10a4 4 0 0 1-8 0',
+      'hammer': 'M15 12l-8.5 8.5a2.12 2.12 0 1 1-3-3L12 9 M17.64 6.36a3.5 3.5 0 0 0-4.95 0L10.5 8.5l5 5 2.14-2.14a3.5 3.5 0 0 0 0-4.95z',
+      'compass': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z',
+      'user': 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+      'user-check': 'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M17 11l2 2 4-4',
+      'map-pin': 'M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+      'map': 'M1 6v15l7-4 8 4 7-4V2l-7 4-8-4-7 4z M8 2v15 M16 6v15',
+      'arrow-right': 'M5 12h14 M12 5l7 7-7 7',
+      'chevron-left': 'M15 18l-6-6 6-6',
+      'layers': 'M12 2L2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5',
+      'calendar': 'M19 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z M16 2v4 M8 2v4 M3 10h18',
+      'clock': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 6v6l4 2',
+      'users': 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',
+      'info': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 16v-4 M12 8h.01',
+      'check': 'M20 6L9 17l-5-5',
+      'check-circle': 'M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4L12 14.01l-3-3',
+      'external-link': 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6 M15 3h6v6 M10 14L21 3',
+      'sparkles': 'M12 3l1.912 5.885L20 10l-5.885 1.912L12 18l-1.912-5.885L4 10l5.885-1.912z',
+      'log-out': 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9',
+      'shield-check': 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 12l2 2 4-4',
+      'lock': 'M19 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2z M7 11V7a5 5 0 0 1 10 0v4',
+      'star': 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z',
+      'bell': 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0',
+      'edit': 'M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7 M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z',
+      'trash-2': 'M3 6h18 M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M10 11v6 M14 11v6',
+      'plus': 'M12 5v14 M5 12h14',
+      'video': 'M23 7l-7 5 7 5V7z M14 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z',
+      'message-circle': 'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z',
+      'phone': 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z',
+      'camera': 'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'
+    };
+
+    function Icon({ name, className = "w-5 h-5", ...props }) {
+      const path = ICON_PATHS[name];
+      if (path) {
+        return (
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={`inline-block flex-shrink-0 ${className}`}
+            {...props}
+          >
+            <path d={path} />
+          </svg>
+        );
+      }
+      return <span className={`inline-block ${className}`}>•</span>;
+    }
+
+    // Logo Sukaregang Discovery (Perisai Kulit + Jahitan Emas + Gunung Garut)
+    function BrandLogo({ size = "md", showText = true, lightText = false }) {
+      const sizeClasses = {
+        sm: "w-8 h-8",
+        md: "w-11 h-11",
+        lg: "w-16 h-16",
+        xl: "w-24 h-24"
+      };
+
+      const [imgError, setImgError] = useState(false);
+
+      return (
+        <div className="flex items-center space-x-3 select-none">
+          <div className={`relative ${sizeClasses[size]} flex-shrink-0 transition-transform duration-300 hover:scale-105 drop-shadow-md flex items-center justify-center`}>
+            {!imgError ? (
+              <img
+                src="./logo.png"
+                alt="Logo Sukaregang Discovery"
+                className="w-full h-full object-contain drop-shadow"
+                onError={() => setImgError(true)}
+              />
+            ) : (
+              <svg viewBox="0 0 100 115" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 5 L90 20 V55 C90 82 50 110 50 110 C50 110 10 82 10 55 V20 L50 5 Z" fill="#6B3E26" stroke="#C89656" strokeWidth="3" />
+                <path d="M50 12 L83 24 V54 C83 76 50 100 50 100 C50 100 17 76 17 54 V24 L50 12 Z" stroke="#DFB15B" strokeWidth="1.8" strokeDasharray="3 3" fill="#2B1A10" />
+                <path d="M22 68 L38 42 L52 64 L68 36 L80 68 Z" fill="#6B3E26" opacity="0.85" />
+                <path d="M32 68 L48 45 L62 68 Z" fill="#C89656" opacity="0.9" />
+                <path d="M68 22 L32 82" stroke="#FAF6F0" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="68" cy="22" r="3" fill="#C89656" />
+                <path d="M68 22 Q75 16 80 26 Q85 36 78 44 Q70 52 50 65" stroke="#DFB15B" strokeWidth="1.2" strokeDasharray="2 2" fill="none" />
+                <text x="50" y="85" textAnchor="middle" fill="#FAF6F0" fontFamily="Playfair Display, serif" fontWeight="bold" fontSize="19">S</text>
+              </svg>
+            )}
+          </div>
+          {showText && (
+            <div className="flex flex-col text-left">
+              <span className={`font-serif font-black tracking-wider leading-tight ${size === 'lg' ? 'text-2xl' : size === 'xl' ? 'text-3xl' : 'text-lg sm:text-xl'} ${lightText ? 'text-[#FAF6F0]' : 'text-[#2B1A10]'}`}>
+                SUKAREGANG
+              </span>
+              <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.25em] font-extrabold uppercase text-[#C89656] -mt-0.5">
+                DISCOVERY • GARUT
+              </span>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // KATALOG RESMI DOMUSA LEATHER (11 PRODUK ASLI & LINK SHOPEE RESMI)
+    // =========================================================================
+    const INITIAL_DOMUSA_PRODUCTS = [
+      {
+        id: 'domusa-j01',
+        name: 'DOMUSA LEATHER — Jaket Kulit Pria Seri 01',
+        category: 'Jaket Kulit Pria',
+        price: 'Rp 1.550.000',
+        material: '100% Kulit Domba Garut Kualitas Super (Lentur & Lembut)',
+        image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80',
+        shopeeUrl: 'https://s.shopee.co.id/80E2niBnMW'
+      },
+      {
+        id: 'domusa-j02',
+        name: 'DOMUSA LEATHER — Jaket Kulit Pria Seri 02',
+        category: 'Jaket Kulit Pria',
+        price: 'Rp 1.625.000',
+        material: 'Kulit Domba Asli Garut Model Cafe Racer Vintage Cognac',
+        image: 'https://images.unsplash.com/photo-1520975916090-3105956dac38?auto=format&fit=crop&w=700&q=80',
+        shopeeUrl: 'https://s.shopee.co.id/Lobfj6Siq'
+      },
+      {
+        id: 'domusa-j03',
+        name: 'DOMUSA LEATHER — Jaket Kulit Pria Seri 03',
+        category: 'Jaket Kulit Pria',
+        price: 'Rp 1.480.000',
+        material: 'Kulit Domba Garut Desain Bomber Kasual dengan Resleting YKK',
+        image: 'https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=700&q=80',
+        shopeeUrl: 'https://s.shopee.co.id/3g53dvE9i5'
+      },
+      {
+        id: 'domusa-j04',
+        name: 'DOMUSA LEATHER — Jaket Kulit Pria Seri 04',
+        category: 'Jaket Kulit Pria',
+        price: 'Rp 1.700.000',
+        material: 'Kulit Domba Garut Biker Eksklusif Double Collar Elegan',
+        image: 'https://images.unsplash.com/photo-1509551388413-e18d0ac5d495?auto=format&fit=crop&w=700&q=80',
+        shopeeUrl: 'https://s.shopee.co.id/1BNifMij3r'
+      },
+      {
+        id: 'domusa-j05',
+        name: 'DOMUSA LEATHER — Jaket Kulit Pria Seri 05',
+        category: 'Jaket Kulit Pria',
+        price: 'Rp 1.590.000',
+        material: 'Kulit Domba Asli Garut Finishing Nappa Halus Tahan Angin',
+        image: 'https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=700&q=80',
+        shopeeUrl: 'https://s.shopee.co.id/AUvNmalWKE'
+      },
+      {
+        id: 'domusa-s01',
+        name: 'DOMUSA LEATHER — Sepatu Kantor Pria Kulit Asli Garut Premium',
+        category: 'Sepatu Pria & Wanita',
+        price: 'Rp 450.000',
+        material: 'Kulit Sapi Asli Garut Full Grain, Sol TPR Nyaman & Awet',
+        image: 'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=700&q=80',
+        shopeeUrl: 'https://shopee.co.id/spatu-kantor-pria-kulit-asli-spatu-kantor-kulit-asli-garut-spatu-kulit-premium-spatu-trendi-spatu-pria-terbaik-i.31871696.21107075521?extraParams=%7B%22display_model_id%22%3A154671686538%2C%22model_selection_logic%22%3A3%7D&image_ids=48e0e5eba376341b2b65b3a967fc98ec'
+      },
+      {
+        id: 'domusa-s02',
+        name: 'DOMUSA LEATHER — Sepatu Kantor Pria Kulit Asli Trendi',
+        category: 'Sepatu Pria & Wanita',
+        price: 'Rp 425.000',
+        material: 'Kulit Sapi Asli Finishing Polish Elegan, Desain Modern Formal',
+        image: 'https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&w=700&q=80',
+        shopeeUrl: 'https://shopee.co.id/spatu-kantor-pria-kulit-asli-spatu-kantor-kulit-asli-garut-spatu-kulit-premium-spatu-trendi-i.31871696.17570655007?extraParams=%7B%22display_model_id%22%3A210303027874%2C%22model_selection_logic%22%3A3%7D&image_ids=9bd65f7629bc46773a57dcf21b6653bb'
+      },
+      {
+        id: 'domusa-s03',
+        name: 'DOMUSA LEATHER — Sepatu Kulit PDH Resleting Kantor Premium',
+        category: 'Sepatu Pria & Wanita',
+        price: 'Rp 380.000',
+        material: 'Kulit Sapi Kilap Garut dengan Side Zipper Praktis & Kokoh',
+        image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=80',
+        shopeeUrl: 'https://shopee.co.id/spatu-kulit-PDH-spatu-PDH-sepatu-kulit-asli-spatu-kantor-spatu-PDH-resleting-spatu-kulit-kantor-spatu-berkualitas-spatu-Pdh-premium-i.31871696.21771225921?extraParams=%7B%22display_model_id%22%3A203723070717%2C%22model_selection_logic%22%3A3%7D&image_ids=sg-11134201-23010-02frperlu9lv40'
+      },
+      {
+        id: 'domusa-s04',
+        name: 'DOMUSA LEATHER — Sepatu Tutong Wanita Kulit Asli Modern',
+        category: 'Sepatu Pria & Wanita',
+        price: 'Rp 320.000',
+        material: '100% Kulit Domba Halus Ringan, Insole Empuk Khas Sukaregang',
+        image: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=80',
+        shopeeUrl: 'https://shopee.co.id/Bisa-COD-tutong-wanita-kulit-asli-tutong-spatu-kulit-asli-garut-Tutong-wanita-kulit-asli-sukaregang-garut-tutong-wanita-modern-i.31871696.55904010791?extraParams=%7B%22display_model_id%22%3A415380175731%2C%22model_selection_logic%22%3A3%7D&image_ids=id-11134207-8224v-mixvbfn06fid06'
+      },
+      {
+        id: 'domusa-s05',
+        name: 'DOMUSA LEATHER — Sepatu Bustong / Tutong Kulit Asli Sukaregang',
+        category: 'Sepatu Pria & Wanita',
+        price: 'Rp 295.000',
+        material: 'Kulit Sapi Asli Garut Pilihan, Model Slop Mule Nyaman Harian',
+        image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=700&q=80',
+        shopeeUrl: 'https://shopee.co.id/tutong-kulit-spatu-bustong-kulit-spatu-tutong-kulit-adli-garut-spatu-kulit-sukaregang-garut-i.31871696.7962327889?extraParams=%7B%22display_model_id%22%3A168059918898%2C%22model_selection_logic%22%3A3%7D&image_ids=5aa84e58446a8b9a5fb4fc0813cb2ab2'
+      },
+      {
+        id: 'domusa-s06',
+        name: 'DOMUSA LEATHER — Sepatu Tutong Wanita Hak 3 cm Kulit Asli Garut',
+        category: 'Sepatu Pria & Wanita',
+        price: 'Rp 350.000',
+        material: 'Kulit Asli Garut Premium dengan Hak Block 3 cm Elegan',
+        image: 'https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=700&q=80',
+        shopeeUrl: 'https://shopee.co.id/sepatu-wanita-tutong-kulit-asli-wanita-Tutong-kulit-asli-Garut-sepatu-wanita-hak-3-cm-sepatu-tutong-hak-3-cm-kulit-asli-garut-i.31871696.28420474681?extraParams=%7B%22display_model_id%22%3A227142118511%2C%22model_selection_logic%22%3A3%7D&image_ids=id-11134207-7rash-m3oq1tdtr7o07b'
+      }
+    ];
+
+    // =========================================================================
+    // DATA WORKSHOP & TOUR GUIDE RESMI
+    // =========================================================================
+    const DEFAULT_WORKSHOPS = [
+      {
+        id: 'ws-1',
+        title: 'Paket Pemula: Gantungan Kunci & Dompet Koin Kulit Asli',
+        duration: '2 Jam Pelatihan Intensif',
+        price: 'Rp 125.000 / Peserta',
+        level: 'Pemula (Cocok untuk Wisatawan & Pelajar)',
+        description: 'Belajar teknik pola dasar, memotong kulit domba Garut, pelubangan manual (pricking iron), serta jahitan tangan pelana (saddle stitch). Bawa pulang hasil karya sendiri!',
+        includes: ['Bahan Kulit Asli Pilihan', 'Peralatan Jahit Lengkap', 'Instruktur Pengrajin Senior', 'Sertifikat Keikutsertaan']
+      },
+      {
+        id: 'ws-2',
+        title: 'Paket Menengah: Dompet Lipat Bifold Kulit Sapi Vegetable Tanned',
+        duration: '3,5 Jam Pelatihan Lengkap',
+        price: 'Rp 275.000 / Peserta',
+        level: 'Menengah',
+        description: 'Mempelajari konstruksi saku kartu, teknik beveling pinggir kulit, dan burnishing tepi kulit dengan lilin lebah alami khas Garut.',
+        includes: ['Kulit Sapi Veg-Tan Grad A', 'Finishing Wax Khusus', 'Alat Pahat & Lem Kulit', 'Sertifikat & Kotak Eksklusif']
+      },
+      {
+        id: 'ws-3',
+        title: 'Paket Mahir: Sabuk Kulit Full Grain & Edge Burnishing',
+        duration: '4 Jam Masterclass',
+        price: 'Rp 380.000 / Peserta',
+        level: 'Mahir / Hobi Profesional',
+        description: 'Membentuk sabuk kulit sapi tebal utuh (single piece), memasang kepala gesper kuningan antik, stamping monogram nama pribadi, dan pewarnaan pinggir.',
+        includes: ['Kulit Sapi Tebal 4mm', 'Gesper Kuningan Solid', 'Custom Nama Gravir', 'Sertifikat & Souvenir']
+      }
+    ];
+
+    const DEFAULT_TOUR_GUIDES = [
+      {
+        id: 'guide-1',
+        name: 'Kang Asep Kurnia',
+        role: 'Pemandu Senior & Sejarawan Sentra Kulit',
+        experience: '8 Tahun Berpengalaman',
+        specialty: 'Sejarah Sentra Sukaregang, Rute Pabrik Penyamakan Alami',
+        languages: 'Bahasa Indonesia, Sunda, English Dasar',
+        phone: '6281223456789',
+        rating: 4.9,
+        reviewsCount: 142,
+        image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 'guide-2',
+        name: 'Teh Nining Suryani',
+        role: 'Spesialis Belanja Kulit & Custom Order',
+        experience: '5 Tahun Berpengalaman',
+        specialty: 'Rekomendasi Toko DOMUSA LEATHER, Negosiasi & Kualitas Kulit',
+        languages: 'Bahasa Indonesia, Sunda',
+        phone: '6281398765432',
+        rating: 4.8,
+        reviewsCount: 98,
+        image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 'guide-3',
+        name: 'Kang Dedi Hendrawan',
+        role: 'Pemandu Rute Tersembunyi & Kuliner Garut',
+        experience: '10 Tahun Berpengalaman',
+        specialty: 'Kunjungan Workshop Tersembunyi, Spot Foto Heritage & Kuliner Garut',
+        languages: 'Bahasa Indonesia, Sunda',
+        phone: '6285211223344',
+        rating: 5.0,
+        reviewsCount: 185,
+        image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80'
+      }
+    ];
+
+    const DEFAULT_CONTENT = {
+      heroTitle: 'Warisan Seni & Kemewahan Kulit Asli Sukaregang Garut',
+      heroSubtitle: 'Jelajahi sentra kerajinan kulit legendaris sejak 1920-an. Nikmati belanja koleksi resmi DOMUSA LEATHER, ikuti workshop interaktif bersama pengrajin master, dan reservasi tour guide lokal terpercaya.',
+      historyTitle: 'Sejarah Panjang Sukaregang Garut',
+      historyDesc: 'Sentra kerajinan kulit Sukaregang bermula sejak awal abad ke-20 di masa kolonial. Dengan ketersediaan sumber air melimpah dari pegunungan Garut dan bahan baku ternak berkualitas tinggi, Sukaregang bertransformasi menjadi barometer industri penyamakan kulit dan kerajinan kulit terbaik di Nusantara.'
+    };
+
+    // =========================================================================
+    // KOMPONEN UTAMA APLIKASI
+    // =========================================================================
+    function App() {
+      // Routing State: 'landing', 'login', 'login_admin', 'admin_dashboard', 'beranda', 'sejarah', 'peta', 'workshop', 'tour', 'profil'
+      const [currentRoute, setCurrentRoute] = useState(() => {
+        const savedSession = localStorage.getItem('sukaregang_user_session_v4');
+        return savedSession ? 'beranda' : 'landing';
+      });
+
+      // User Session State
+      const [currentUser, setCurrentUser] = useState(() => {
+        const saved = localStorage.getItem('sukaregang_user_session_v4');
+        if (saved) {
+          try { return JSON.parse(saved); } catch (e) {}
+        }
+        return {
+          name: 'Wisatawan Garut',
+          email: 'pengunjung@sukaregang.com',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+          role: 'user',
+          joinedDate: 'November 2026'
+        };
+      });
+
+      // Products State (DOMUSA LEATHER)
+      const [products, setProducts] = useState(() => {
+        const saved = localStorage.getItem('sukaregang_domusa_products_v4');
+        if (saved) {
+          try { return JSON.parse(saved); } catch (e) {}
+        }
+        return INITIAL_DOMUSA_PRODUCTS;
+      });
+
+      // Dynamic Content State (Edited by Admin)
+      const [appContent, setAppContent] = useState(() => {
+        const saved = localStorage.getItem('sukaregang_app_content_v4');
+        if (saved) {
+          try { return JSON.parse(saved); } catch (e) {}
+        }
+        return DEFAULT_CONTENT;
+      });
+
+      // Orders State (Tour Guide & Workshop)
+      const [orders, setOrders] = useState(() => {
+        const saved = localStorage.getItem('sukaregang_all_orders_v4');
+        if (saved) {
+          try { return JSON.parse(saved); } catch (e) {}
+        }
+        return [
+          {
+            id: 'ORD-TG-8801',
+            type: 'Tour Guide',
+            customerName: 'Budi Santoso',
+            customerPhone: '081234567890',
+            itemName: 'Kang Asep Kurnia (Pemandu Senior)',
+            date: '2026-12-05',
+            participants: 4,
+            transport: 'Hiace Wisatawan',
+            totalPrice: 'Rp 650.000',
+            status: 'Dikonfirmasi',
+            createdAt: '2026-11-29 10:15'
+          },
+          {
+            id: 'ORD-WS-8802',
+            type: 'Workshop',
+            customerName: 'Siti Rahmawati',
+            customerPhone: '081987654321',
+            itemName: 'Paket Menengah: Dompet Lipat Bifold',
+            date: '2026-12-08',
+            participants: 2,
+            transport: '-',
+            totalPrice: 'Rp 550.000',
+            status: 'Baru',
+            createdAt: '2026-11-30 08:30'
+          }
+        ];
+      });
+
+      // Sync to LocalStorage
+      useEffect(() => {
+        localStorage.setItem('sukaregang_domusa_products_v4', JSON.stringify(products));
+      }, [products]);
+
+      useEffect(() => {
+        localStorage.setItem('sukaregang_all_orders_v4', JSON.stringify(orders));
+      }, [orders]);
+
+      useEffect(() => {
+        localStorage.setItem('sukaregang_app_content_v4', JSON.stringify(appContent));
+      }, [appContent]);
+
+      useEffect(() => {
+        if (currentUser && currentRoute !== 'landing' && currentRoute !== 'login' && currentRoute !== 'login_admin') {
+          localStorage.setItem('sukaregang_user_session_v4', JSON.stringify(currentUser));
+        }
+      }, [currentUser, currentRoute]);
+
+      // Sub-tab in Sejarah: 'sejarah' | 'edukasi'
+      const [sejarahTab, setSejarahTab] = useState('sejarah');
+
+      // Filter in DOMUSA catalog
+      const [catalogFilter, setCatalogFilter] = useState('Semua');
+
+      // Floating AI Chatbot State
+      const [isAiOpen, setIsAiOpen] = useState(false);
+      const [aiMessages, setAiMessages] = useState([
+        {
+          id: 1,
+          sender: 'ai',
+          text: 'Sampurasun! Saya Asisten Pintar Sukaregang Discovery. Ada yang bisa saya bantu mengenai produk resmi DOMUSA LEATHER, cara membedakan kulit asli, paket workshop, atau reservasi tour guide?'
+        }
+      ]);
+      const [aiInput, setAiInput] = useState('');
+      const [aiTyping, setAiTyping] = useState(false);
+
+      // Notification Popups
+      const [toastMessage, setToastMessage] = useState(null);
+      const showToast = (msg) => {
+        setToastMessage(msg);
+        setTimeout(() => setToastMessage(null), 3500);
+      };
+
+      // Modal State for Booking Confirmation
+      const [bookingModal, setBookingModal] = useState(null);
+
+      // Handler for Booking Tour Guide
+      const handleBookTourGuide = (formData) => {
+        const newOrder = {
+          id: `TG-${Date.now().toString().slice(-4)}`,
+          type: 'Tour Guide',
+          customerName: formData.name,
+          customerPhone: formData.phone,
+          itemName: formData.guideName,
+          date: formData.date,
+          participants: formData.pax,
+          transport: formData.transport,
+          totalPrice: formData.totalPrice,
+          status: 'Baru',
+          createdAt: new Date().toLocaleString('id-ID')
+        };
+        setOrders(prev => [newOrder, ...prev]);
+        setBookingModal({
+          title: 'Reservasi Tour Guide Berhasil!',
+          code: newOrder.id,
+          details: [
+            { label: 'Pemandu', value: formData.guideName },
+            { label: 'Nama Pemesan', value: formData.name },
+            { label: 'WhatsApp', value: formData.phone },
+            { label: 'Tanggal Kunjungan', value: formData.date },
+            { label: 'Jumlah Peserta', value: `${formData.pax} Orang` },
+            { label: 'Transportasi', value: formData.transport },
+            { label: 'Estimasi Biaya', value: formData.totalPrice }
+          ],
+          waText: `Halo Sukaregang Discovery, saya ingin mengonfirmasi pesanan Tour Guide dengan Kode ${newOrder.id} atas nama ${formData.name}.`
+        });
+        showToast('Pesanan Tour Guide berhasil dibuat dan terkirim ke Admin!');
+      };
+
+      // Handler for Booking Workshop
+      const handleBookWorkshop = (formData) => {
+        const newOrder = {
+          id: `WS-${Date.now().toString().slice(-4)}`,
+          type: 'Workshop',
+          customerName: formData.name,
+          customerPhone: formData.phone,
+          itemName: formData.workshopTitle,
+          date: formData.date,
+          participants: formData.pax,
+          transport: '-',
+          totalPrice: formData.totalPrice,
+          status: 'Baru',
+          createdAt: new Date().toLocaleString('id-ID')
+        };
+        setOrders(prev => [newOrder, ...prev]);
+        setBookingModal({
+          title: 'Pendaftaran Workshop Sukses!',
+          code: newOrder.id,
+          details: [
+            { label: 'Paket Workshop', value: formData.workshopTitle },
+            { label: 'Nama Peserta', value: formData.name },
+            { label: 'WhatsApp', value: formData.phone },
+            { label: 'Tanggal Pelaksanaan', value: formData.date },
+            { label: 'Jumlah Peserta', value: `${formData.pax} Orang` },
+            { label: 'Total Investasi', value: formData.totalPrice }
+          ],
+          waText: `Halo Admin Sukaregang Discovery, saya telah mendaftar Workshop dengan Kode ${newOrder.id} untuk paket ${formData.workshopTitle}.`
+        });
+        showToast('Pendaftaran Workshop berhasil dan langsung tercatat di Admin!');
+      };
+
+      // Handle AI Chat Send
+      const handleSendAi = (textToSend = null) => {
+        const query = (textToSend || aiInput).trim();
+        if (!query) return;
+
+        const userMsg = { id: Date.now(), sender: 'user', text: query };
+        setAiMessages(prev => [...prev, userMsg]);
+        if (!textToSend) setAiInput('');
+        setAiTyping(true);
+
+        setTimeout(() => {
+          let reply = '';
+          const q = query.toLowerCase();
+
+          if (q.includes('domusa') || q.includes('jaket') || q.includes('sepatu') || q.includes('shopee') || q.includes('beli') || q.includes('katalog')) {
+            reply = 'Produk resmi DOMUSA LEATHER merupakan kerajinan kulit asli standar ekspor dari Sukaregang Garut. Anda dapat melihat koleksi lengkap Jaket Kulit Pria (Seri 01-05) dan Sepatu Kantor/Tutong Kulit di tab "Peta & DOMUSA". Setiap produk dilengkapi tautan langsung ke Shopee resmi dengan garansi 100% kulit asli!';
+          } else if (q.includes('beda') || q.includes('asli') || q.includes('palsu') || q.includes('uji') || q.includes('bakar')) {
+            reply = 'Cara membedakan kulit asli Garut vs sintetis:\n1. Aroma: Kulit asli memiliki bau khas samak alami (tanning), sedangkan sintetis berbau plastik menyengat.\n2. Pola Pori: Pori kulit asli tidak berulang secara kaku.\n3. Uji Tekan: Saat ditekan lembut, kulit asli membentuk kerutan alami lentur.\n4. Tahan Api Sesaat: Kulit asli tidak mudah meleleh saat didekatkan lidah api singkat. Anda dapat menyimak video edukasi lengkapnya di menu Sejarah & Edukasi!';
+          } else if (q.includes('workshop') || q.includes('pelatihan') || q.includes('buat')) {
+            reply = 'Kami memiliki 3 Paket Workshop langsung bersama pengrajin senior Sukaregang:\n• Paket Pemula: Gantungan Kunci & Dompet Koin (Rp 125rb)\n• Paket Menengah: Dompet Lipat Bifold Kulit Sapi (Rp 275rb)\n• Paket Mahir: Sabuk Kulit Full Grain (Rp 380rb)\nSemua paket sudah termasuk bahan kulit asli dan sertifikat. Silakan buka menu Workshop untuk reservasi!';
+          } else if (q.includes('guide') || q.includes('pemandu') || q.includes('rute') || q.includes('mobil') || q.includes('hiace')) {
+            reply = 'Pemandu lokal kami (Kang Asep, Teh Nining, Kang Dedi) siap menemani Anda menjelajahi sentra penyamakan dan gerai belanja terbaik. Untuk rombongan minimal 4 orang, tersedia opsi Mobil Wisata / Hiace yang nyaman. Buka menu Tour Guide untuk memesan jadwal!';
+          } else if (q.includes('lokasi') || q.includes('alamat') || q.includes('sukaregang') || q.includes('garut')) {
+            reply = 'Sentra Kerajinan Kulit Sukaregang berpusat di sepanjang Jl. Gagak Lumayung dan Jl. Ahmad Yani, Garut Kota. Lokasinya hanya sekitar 10 menit dari Alun-Alun Garut atau Stasiun Garut. Buka menu "Peta & DOMUSA" untuk navigasi Google Maps interaktif!';
+          } else {
+            reply = 'Terima kasih atas pertanyaannya! Sukaregang Discovery siap memandu kunjungan Anda ke sentra kerajinan kulit Garut, belanja koleksi resmi DOMUSA LEATHER, mengikuti workshop pengrajin, maupun pemesanan tour guide profesional. Silakan tanyakan hal spesifik lainnya!';
+          }
+
+          setAiMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: reply }]);
+          setAiTyping(false);
+        }, 600);
+      };
+
+      // =======================================================================
+      // TOP NAVBAR (RESPONSIVE FOR ALL SCREEN SIZES)
+      // =======================================================================
+      const renderNavbar = () => {
+        const isAppPage = ['beranda', 'sejarah', 'peta', 'workshop', 'tour', 'profil'].includes(currentRoute);
+
+        return (
+          <header className="sticky top-0 z-40 bg-[#2B1A10] text-[#FAF6F0] shadow-xl border-b border-[#C89656]/40">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between">
+              {/* Brand Logo */}
+              <div 
+                onClick={() => setCurrentRoute(currentUser ? 'beranda' : 'landing')}
+                className="cursor-pointer flex items-center space-x-3 py-2"
+              >
+                <BrandLogo size="md" showText={true} lightText={true} />
+              </div>
+
+              {/* Desktop Nav Links (When Logged In) */}
+              {isAppPage && (
+                <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
+                  {[
+                    { id: 'beranda', label: 'Beranda', icon: 'home' },
+                    { id: 'sejarah', label: 'Sejarah & Edukasi', icon: 'book-open' },
+                    { id: 'peta', label: 'Peta & DOMUSA', icon: 'shopping-bag' },
+                    { id: 'workshop', label: 'Workshop', icon: 'hammer' },
+                    { id: 'tour', label: 'Tour Guide', icon: 'compass' },
+                    { id: 'profil', label: 'Profil Saya', icon: 'user' }
+                  ].map(tab => (
+                    <button
+                      key={tab.id}
+                      onClick={() => setCurrentRoute(tab.id)}
+                      className={`px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold transition-all flex items-center space-x-1.5 ${currentRoute === tab.id ? 'bg-[#C89656] text-white shadow-md' : 'text-[#FAF6F0]/80 hover:text-white hover:bg-white/10'}`}
+                    >
+                      <Icon name={tab.icon} className="w-4 h-4" />
+                      <span>{tab.label}</span>
+                    </button>
+                  ))}
+                </nav>
+              )}
+
+              {/* Right Side Header CTA */}
+              <div className="flex items-center space-x-3">
+                {isAppPage ? (
+                  <div className="flex items-center space-x-3">
+                    {/* User profile avatar snippet */}
+                    <div 
+                      onClick={() => setCurrentRoute('profil')}
+                      className="flex items-center space-x-2.5 cursor-pointer bg-white/10 hover:bg-white/20 p-1.5 sm:px-3 rounded-full border border-[#C89656]/40 transition"
+                      title="Buka Profil"
+                    >
+                      <img
+                        src={currentUser.avatar}
+                        alt={currentUser.name}
+                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-[#DFB15B]"
+                      />
+                      <span className="hidden sm:inline text-xs font-bold text-white max-w-[120px] truncate">
+                        {currentUser.name}
+                      </span>
+                    </div>
+
+                    {/* Admin Shortcut if admin */}
+                    {currentUser.role === 'admin' ? (
+                      <button
+                        onClick={() => setCurrentRoute('admin_dashboard')}
+                        className="px-3 py-1.5 rounded-lg bg-[#DFB15B] text-[#2B1A10] font-bold text-xs hover:bg-yellow-400 transition flex items-center space-x-1 shadow"
+                      >
+                        <Icon name="shield-check" className="w-4 h-4" />
+                        <span className="hidden sm:inline">Dashboard Admin</span>
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          localStorage.removeItem('sukaregang_user_session_v4');
+                          setCurrentRoute('landing');
+                          showToast('Anda telah keluar dari aplikasi.');
+                        }}
+                        className="hidden sm:flex items-center space-x-1 text-xs text-white/70 hover:text-white px-2 py-1.5 rounded-lg hover:bg-white/10 transition"
+                        title="Logout"
+                      >
+                        <Icon name="log-out" className="w-4 h-4" />
+                        <span>Keluar</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-center space-x-3">
+                    {currentRoute !== 'login' && (
+                      <button
+                        onClick={() => setCurrentRoute('login')}
+                        className="px-4 py-2 rounded-xl bg-[#C89656] hover:bg-[#A05D3B] text-white font-bold text-xs sm:text-sm shadow-md transition"
+                      >
+                        Masuk ke Aplikasi
+                      </button>
+                    )}
+                    {currentRoute !== 'login_admin' && (
+                      <button
+                        onClick={() => setCurrentRoute('login_admin')}
+                        className="hidden sm:flex text-xs font-semibold text-[#DFB15B] hover:underline"
+                      >
+                        Portal Admin
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </header>
+        );
+      };
+
+      // =======================================================================
+      // BOTTOM NAVIGATION (FOR SMARTPHONE SCREENS)
+      // =======================================================================
+      const renderBottomNav = () => {
+        const isAppPage = ['beranda', 'sejarah', 'peta', 'workshop', 'tour', 'profil'].includes(currentRoute);
+        if (!isAppPage) return null;
+
+        const tabs = [
+          { id: 'beranda', label: 'Beranda', icon: 'home' },
+          { id: 'sejarah', label: 'Sejarah', icon: 'book-open' },
+          { id: 'peta', label: 'DOMUSA', icon: 'shopping-bag' },
+          { id: 'workshop', label: 'Workshop', icon: 'hammer' },
+          { id: 'tour', label: 'Tour Guide', icon: 'compass' },
+          { id: 'profil', label: 'Profil', icon: 'user' }
+        ];
+
+        return (
+          <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#2B1A10] border-t border-[#C89656]/50 shadow-2xl px-2 py-1.5 flex justify-around items-center">
+            {tabs.map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setCurrentRoute(tab.id)}
+                className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition ${currentRoute === tab.id ? 'text-[#DFB15B] font-bold' : 'text-[#FAF6F0]/70 hover:text-white'}`}
+              >
+                <div className={`p-1 rounded-lg ${currentRoute === tab.id ? 'bg-[#6B3E26]' : ''}`}>
+                  <Icon name={tab.icon} className="w-5 h-5" />
+                </div>
+                <span className="text-[10px] mt-0.5 tracking-tight">{tab.label}</span>
+              </button>
+            ))}
+          </nav>
+        );
+      };
+
+      // =======================================================================
+      // 1. LANDING PAGE
+      // =======================================================================
+      const renderLandingPage = () => {
+        return (
+          <div className="w-full flex-1 flex flex-col bg-[#FAF6F0]">
+            {/* Hero Section */}
+            <section className="relative overflow-hidden bg-gradient-to-b from-[#2B1A10] to-[#422415] text-[#FAF6F0] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b-4 border-[#C89656]">
+              {/* Subtle background leather pattern */}
+              <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#DFB15B_1px,transparent_1px)] [background-size:24px_24px]"></div>
+              
+              <div className="relative max-w-5xl mx-auto text-center space-y-6">
+                <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#DFB15B]/20 border border-[#DFB15B]/50 text-[#DFB15B] text-xs font-bold tracking-widest uppercase">
+                  <Icon name="sparkles" className="w-3.5 h-3.5" />
+                  <span>Sentra Kerajinan Kulit Garut Terbesar di Indonesia</span>
+                </div>
+
+                <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-wide drop-shadow-md">
+                  {appContent.heroTitle}
+                </h1>
+
+                <p className="max-w-3xl mx-auto text-sm sm:text-lg text-[#FAF6F0]/90 leading-relaxed font-sans">
+                  {appContent.heroSubtitle}
+                </p>
+
+                <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+                  <button
+                    onClick={() => setCurrentRoute('login')}
+                    className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#C89656] to-[#A05D3B] hover:from-[#DFB15B] hover:to-[#6B3E26] text-white font-bold text-base shadow-xl transition-all transform hover:-translate-y-0.5 flex items-center justify-center space-x-2"
+                  >
+                    <span>Masuk ke Aplikasi</span>
+                    <Icon name="arrow-right" className="w-5 h-5" />
+                  </button>
+
+                  <a
+                    href="#tentang-aplikasi"
+                    className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#FAF6F0] font-bold text-base border border-[#C89656]/50 transition"
+                  >
+                    Pelajari Fitur & Layanan
+                  </a>
+                </div>
+              </div>
+            </section>
+
+            {/* Tentang Aplikasi 4 Pilar */}
+            <section id="tentang-aplikasi" className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+              <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+                <span className="text-xs font-bold tracking-widest uppercase text-[#C89656]">Pilar Pengalaman Pengunjung</span>
+                <h2 className="font-serif text-2xl sm:text-4xl font-bold text-[#2B1A10]">
+                  Eksplorasi Lengkap Sukaregang Discovery
+                </h2>
+                <div className="w-24 h-1 bg-[#C89656] mx-auto rounded-full"></div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {[
+                  {
+                    icon: 'book-open',
+                    title: 'Sejarah & Pengetahuan',
+                    desc: 'Dokumentasi video sejarah Sukaregang sejak 1920-an, teknik penyamakan kulit, dan panduan uji keaslian kulit asli.'
+                  },
+                  {
+                    icon: 'shopping-bag',
+                    title: 'Katalog DOMUSA LEATHER',
+                    desc: 'Etalase resmi jaket kulit pria, sepatu kantor, dan tutong wanita kulit asli Garut dengan tautan langsung ke toko Shopee terverifikasi.'
+                  },
+                  {
+                    icon: 'hammer',
+                    title: 'Workshop Pengrajin',
+                    desc: 'Pelatihan interaktif membuat dompet, pouch, dan sabuk kulit asli langsung dibimbing pengrajin berpengalaman Sukaregang.'
+                  },
+                  {
+                    icon: 'compass',
+                    title: 'Tour Guide & Rombongan',
+                    desc: 'Pemandu lokal berlisensi dan armada kendaraan wisata nyaman untuk mendampingi rute belanja dan penyamakan kulit.'
+                  }
+                ].map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather hover:shadow-leather-lg transition-all transform hover:-translate-y-1 space-y-3"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-[#6B3E26] text-[#DFB15B] flex items-center justify-center shadow">
+                      <Icon name={item.icon} className="w-6 h-6" />
+                    </div>
+                    <h3 className="font-serif text-lg font-bold text-[#2B1A10]">{item.title}</h3>
+                    <p className="text-xs text-gray-600 leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Call to Action Banner */}
+              <div className="mt-14 bg-gradient-to-r from-[#6B3E26] to-[#2B1A10] rounded-3xl p-8 sm:p-12 text-[#FAF6F0] shadow-2xl border-2 border-[#DFB15B]/40 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div className="space-y-2 text-center md:text-left">
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold">Siap Menjelajahi Sukaregang Garut?</h3>
+                  <p className="text-xs sm:text-sm text-gray-300 max-w-xl">
+                    Masuk sekarang untuk mengakses peta sentra interaktif, reservasi workshop pengrajin, dan katalog eksklusif DOMUSA LEATHER.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setCurrentRoute('login')}
+                  className="px-8 py-3.5 rounded-xl bg-[#DFB15B] hover:bg-yellow-400 text-[#2B1A10] font-bold text-sm shadow-lg whitespace-nowrap transition"
+                >
+                  Masuk Sekarang
+                </button>
+              </div>
+            </section>
+
+            {/* Footer */}
+            <footer className="mt-auto bg-[#1F1815] text-[#FAF6F0]/80 py-10 px-4 border-t border-[#C89656]/30">
+              <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+                <div className="flex items-center space-x-2">
+                  <BrandLogo size="sm" showText={true} lightText={true} />
+                </div>
+                <p className="text-center sm:text-left">
+                  © 2026 Sukaregang Discovery • Sentra Kerajinan Kulit Garut, Jawa Barat
+                </p>
+                <div className="flex items-center space-x-4">
+                  <button
+                    onClick={() => setCurrentRoute('login_admin')}
+                    className="text-[#DFB15B] hover:underline font-semibold flex items-center space-x-1"
+                  >
+                    <Icon name="lock" className="w-3.5 h-3.5" />
+                    <span>Portal Pengelola Admin</span>
+                  </button>
+                </div>
+              </div>
+            </footer>
+          </div>
+        );
+      };
+
+      // =======================================================================
+      // 2. LOGIN PENGGUNA
+      // =======================================================================
+      const renderUserLoginPage = () => {
+        const [email, setEmail] = useState('pengunjung@sukaregang.com');
+        const [password, setPassword] = useState('kulitgarut2026');
+        const [error, setError] = useState('');
+
+        const handleLogin = (e) => {
+          e.preventDefault();
+          if (!email || !email.includes('@')) {
+            setError('Silakan masukkan format alamat email yang valid.');
+            return;
+          }
+          if (!password || password.length < 4) {
+            setError('Kata sandi minimal 4 karakter.');
+            return;
+          }
+
+          const user = {
+            name: email.split('@')[0].toUpperCase(),
+            email: email,
+            avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+            role: 'user',
+            joinedDate: 'November 2026'
+          };
+          setCurrentUser(user);
+          localStorage.setItem('sukaregang_user_session_v4', JSON.stringify(user));
+          setCurrentRoute('beranda');
+          showToast(`Selamat datang, ${user.name}!`);
+        };
+
+        return (
+          <div className="min-h-[85vh] flex items-center justify-center p-4 bg-[#FAF6F0]">
+            <div className="w-full max-w-md bg-[#FFFDF9] rounded-3xl p-8 border-stitched shadow-2xl space-y-6">
+              <div className="text-center space-y-2">
+                <div className="flex justify-center mb-2">
+                  <BrandLogo size="lg" showText={false} />
+                </div>
+                <h2 className="font-serif text-2xl font-bold text-[#2B1A10]">Masuk Pengunjung</h2>
+                <p className="text-xs text-gray-600">Jelajahi sentra kerajinan kulit dan workshop Sukaregang</p>
+              </div>
+
+              {error && (
+                <div className="p-3 bg-red-100 border border-red-300 text-red-700 text-xs rounded-xl font-medium">
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#6B3E26] mb-1">Alamat Email</label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="nama@email.com"
+                    className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B3E26]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#6B3E26] mb-1">Kata Sandi</label>
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Minimal 4 karakter"
+                    className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B3E26]"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-3.5 rounded-xl bg-[#6B3E26] hover:bg-[#2B1A10] text-white font-bold text-sm shadow-md transition"
+                >
+                  Masuk ke Aplikasi
+                </button>
+              </form>
+
+              <div className="pt-4 border-t border-[#C89656]/20 flex flex-col space-y-3 text-center text-xs">
+                <button
+                  onClick={() => {
+                    setEmail('wisatawan@sukaregang.com');
+                    setPassword('garut123');
+                  }}
+                  className="text-xs text-[#C89656] hover:underline font-semibold"
+                >
+                  Gunakan Pengisian Cepat Pengunjung
+                </button>
+
+                <div className="flex items-center justify-between pt-2">
+                  <button
+                    onClick={() => setCurrentRoute('landing')}
+                    className="text-gray-500 hover:text-black font-medium"
+                  >
+                    ← Kembali ke Halaman Utama
+                  </button>
+                  <button
+                    onClick={() => setCurrentRoute('login_admin')}
+                    className="text-[#6B3E26] hover:underline font-bold"
+                  >
+                    Portal Pengelola Admin →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // =======================================================================
+      // 3. LOGIN ADMIN & DASHBOARD ADMIN LENGKAP
+      // =======================================================================
+      const renderAdminLoginPage = () => {
+        const [adminEmail, setAdminEmail] = useState('admin@domusaleather.com');
+        const [adminPass, setAdminPass] = useState('admin123');
+        const [err, setErr] = useState('');
+
+        const handleAdminLogin = (e) => {
+          e.preventDefault();
+          if (adminEmail === 'admin@domusaleather.com' && adminPass === 'admin123') {
+            const adminUser = {
+              name: 'Administrator Sukaregang',
+              email: adminEmail,
+              avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=300&q=80',
+              role: 'admin',
+              joinedDate: 'Januari 2026'
+            };
+            setCurrentUser(adminUser);
+            localStorage.setItem('sukaregang_user_session_v4', JSON.stringify(adminUser));
+            setCurrentRoute('admin_dashboard');
+            showToast('Login Admin Berhasil! Selamat datang di Dashboard.');
+          } else {
+            setErr('Email atau Password Admin salah. Gunakan admin@domusaleather.com / admin123');
+          }
+        };
+
+        return (
+          <div className="min-h-[85vh] flex items-center justify-center p-4 bg-[#2B1A10]">
+            <div className="w-full max-w-md bg-[#FFFDF9] rounded-3xl p-8 border-2 border-[#DFB15B] shadow-2xl space-y-6">
+              <div className="text-center space-y-2">
+                <div className="w-14 h-14 bg-[#2B1A10] text-[#DFB15B] rounded-2xl mx-auto flex items-center justify-center shadow">
+                  <Icon name="shield-check" className="w-8 h-8" />
+                </div>
+                <h2 className="font-serif text-2xl font-bold text-[#2B1A10]">Portal Pengelola Admin</h2>
+                <p className="text-xs text-gray-600">Akses manajemen pesanan, konten, dan etalase DOMUSA LEATHER</p>
+              </div>
+
+              {err && (
+                <div className="p-3 bg-red-100 border border-red-300 text-red-700 text-xs rounded-xl font-medium">
+                  {err}
+                </div>
+              )}
+
+              <form onSubmit={handleAdminLogin} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#6B3E26] mb-1">Email Administrator</label>
+                  <input
+                    type="email"
+                    required
+                    value={adminEmail}
+                    onChange={(e) => setAdminEmail(e.target.value)}
+                    className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B3E26]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#6B3E26] mb-1">Password Administrator</label>
+                  <input
+                    type="password"
+                    required
+                    value={adminPass}
+                    onChange={(e) => setAdminPass(e.target.value)}
+                    className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B3E26]"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-3.5 rounded-xl bg-[#2B1A10] hover:bg-[#6B3E26] text-[#DFB15B] font-bold text-sm shadow-md transition"
+                >
+                  Masuk ke Dashboard Admin
+                </button>
+              </form>
+
+              <div className="pt-4 border-t border-gray-200 text-center flex justify-between items-center text-xs">
+                <button
+                  onClick={() => setCurrentRoute('landing')}
+                  className="text-gray-500 hover:text-black font-semibold"
+                >
+                  ← Ke Beranda
+                </button>
+                <button
+                  onClick={() => setCurrentRoute('login')}
+                  className="text-[#6B3E26] hover:underline font-bold"
+                >
+                  Login Pengunjung
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // DASHBOARD ADMIN PENUH
+      const renderAdminDashboard = () => {
+        const [adminTab, setAdminTab] = useState('orders'); // 'orders', 'editor', 'products'
+
+        // Product Form State for Admin
+        const [pName, setPName] = useState('');
+        const [pCategory, setPCategory] = useState('Jaket Kulit Pria');
+        const [pPrice, setPPrice] = useState('Rp 1.500.000');
+        const [pMaterial, setPMaterial] = useState('100% Kulit Domba Asli Garut');
+        const [pImage, setPImage] = useState('https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80');
+        const [pShopee, setPShopee] = useState('https://s.shopee.co.id/80E2niBnMW');
+        const [editingProductId, setEditingProductId] = useState(null);
+
+        // Content Editor State for Admin
+        const [editHeroTitle, setEditHeroTitle] = useState(appContent.heroTitle);
+        const [editHeroSubtitle, setEditHeroSubtitle] = useState(appContent.heroSubtitle);
+        const [editHistTitle, setEditHistTitle] = useState(appContent.historyTitle);
+        const [editHistDesc, setEditHistDesc] = useState(appContent.historyDesc);
+
+        // Save Content
+        const handleSaveContent = (e) => {
+          e.preventDefault();
+          const updated = {
+            heroTitle: editHeroTitle,
+            heroSubtitle: editHeroSubtitle,
+            historyTitle: editHistTitle,
+            historyDesc: editHistDesc
+          };
+          setAppContent(updated);
+          showToast('Konten Beranda & Sejarah berhasil diperbarui dan disimpan!');
+        };
+
+        // Add or Update Product
+        const handleSaveProduct = (e) => {
+          e.preventDefault();
+          if (!pName || !pPrice || !pShopee) {
+            alert('Mohon lengkapi Nama Produk, Harga, dan Link Shopee.');
+            return;
+          }
+
+          if (editingProductId) {
+            setProducts(prev => prev.map(p => p.id === editingProductId ? {
+              ...p,
+              name: pName,
+              category: pCategory,
+              price: pPrice,
+              material: pMaterial,
+              image: pImage,
+              shopeeUrl: pShopee
+            } : p));
+            setEditingProductId(null);
+            showToast('Produk DOMUSA LEATHER berhasil diperbarui!');
+          } else {
+            const newP = {
+              id: `domusa-custom-${Date.now()}`,
+              name: pName,
+              category: pCategory,
+              price: pPrice,
+              material: pMaterial,
+              image: pImage,
+              shopeeUrl: pShopee
+            };
+            setProducts(prev => [newP, ...prev]);
+            showToast('Produk baru berhasil ditambahkan ke katalog!');
+          }
+
+          // Reset Form
+          setPName('');
+          setPPrice('Rp 1.500.000');
+          setPShopee('https://s.shopee.co.id/80E2niBnMW');
+        };
+
+        // Delete Product
+        const handleDeleteProduct = (id) => {
+          if (confirm('Yakin ingin menghapus produk ini dari katalog?')) {
+            setProducts(prev => prev.filter(p => p.id !== id));
+            showToast('Produk telah dihapus dari katalog.');
+          }
+        };
+
+        // Update Order Status
+        const handleUpdateOrderStatus = (orderId, newStatus) => {
+          setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
+          showToast(`Status pesanan ${orderId} diubah menjadi: ${newStatus}`);
+        };
+
+        return (
+          <div className="w-full flex-1 bg-[#FAF6F0] py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+            {/* Header Dashboard */}
+            <div className="bg-[#2B1A10] text-[#FAF6F0] rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-[#DFB15B]/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#DFB15B]/20 text-[#DFB15B] text-xs font-bold uppercase mb-2">
+                  <Icon name="shield-check" className="w-3.5 h-3.5" />
+                  <span>Portal Administrator Aktif</span>
+                </div>
+                <h1 className="font-serif text-2xl sm:text-3xl font-bold">Dashboard Pengelola Sukaregang</h1>
+                <p className="text-xs sm:text-sm text-gray-300">Pantau pesanan masuk, edit konten aplikasi, dan kelola katalog DOMUSA LEATHER</p>
+              </div>
+
+              <div className="flex items-center space-x-3">
+                <button
+                  onClick={() => setCurrentRoute('beranda')}
+                  className="px-4 py-2 rounded-xl bg-[#C89656] hover:bg-[#A05D3B] text-white font-bold text-xs shadow transition"
+                >
+                  Buka Tampilan Pengunjung
+                </button>
+                <button
+                  onClick={() => {
+                    localStorage.removeItem('sukaregang_user_session_v4');
+                    setCurrentRoute('landing');
+                    showToast('Admin berhasil keluar.');
+                  }}
+                  className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#FAF6F0] font-bold text-xs border border-white/20 transition"
+                >
+                  Keluar Admin
+                </button>
+              </div>
+            </div>
+
+            {/* Admin Tabs */}
+            <div className="flex border-b border-[#C89656]/30 space-x-2 overflow-x-auto no-scrollbar">
+              {[
+                { id: 'orders', label: 'Pesanan Masuk Real-Time', count: orders.length, icon: 'bell' },
+                { id: 'editor', label: 'Editor Konten Aplikasi', icon: 'edit' },
+                { id: 'products', label: 'Katalog & Link Shopee', count: products.length, icon: 'shopping-bag' }
+              ].map(tab => (
+                <button
+                  key={tab.id}
+                  onClick={() => setAdminTab(tab.id)}
+                  className={`px-5 py-3 rounded-t-2xl font-bold text-xs sm:text-sm transition flex items-center space-x-2 border-t-2 border-x-2 ${adminTab === tab.id ? 'bg-[#FFFDF9] border-[#C89656] text-[#6B3E26]' : 'border-transparent text-gray-500 hover:text-[#6B3E26]'}`}
+                >
+                  <Icon name={tab.icon} className="w-4 h-4" />
+                  <span>{tab.label}</span>
+                  {tab.count !== undefined && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#6B3E26] text-white">
+                      {tab.count}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {/* TAB 1: DAFTAR PESANAN MASUK */}
+            {adminTab === 'orders' && (
+              <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="font-serif text-xl font-bold text-[#2B1A10]">Daftar Pesanan Tour Guide & Workshop</h2>
+                    <p className="text-xs text-gray-500">Seluruh pesanan pengunjung tercatat secara real-time</p>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-green-100 text-green-800 text-xs font-bold border border-green-300">
+                    Sistem Pemesanan Aktif
+                  </span>
+                </div>
+
+                {orders.length === 0 ? (
+                  <p className="text-xs text-gray-500 text-center py-8">Belum ada pesanan masuk.</p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead>
+                        <tr className="bg-[#FAF6F0] border-b border-[#C89656]/30 text-[#6B3E26] font-bold">
+                          <th className="p-3">ID Pesanan</th>
+                          <th className="p-3">Kategori</th>
+                          <th className="p-3">Pemesan & WhatsApp</th>
+                          <th className="p-3">Paket / Pemandu</th>
+                          <th className="p-3">Tanggal & Peserta</th>
+                          <th className="p-3">Total Biaya</th>
+                          <th className="p-3">Status</th>
+                          <th className="p-3 text-center">Aksi Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {orders.map(o => (
+                          <tr key={o.id} className="hover:bg-amber-50/50 transition">
+                            <td className="p-3 font-mono font-bold text-[#6B3E26]">{o.id}</td>
+                            <td className="p-3">
+                              <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${o.type === 'Tour Guide' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}`}>
+                                {o.type}
+                              </span>
+                            </td>
+                            <td className="p-3">
+                              <div className="font-bold text-[#2B1A10]">{o.customerName}</div>
+                              <a
+                                href={`https://wa.me/${o.customerPhone.replace(/^0/, '62')}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-green-700 hover:underline flex items-center space-x-1"
+                              >
+                                <Icon name="phone" className="w-3 h-3" />
+                                <span>{o.customerPhone}</span>
+                              </a>
+                            </td>
+                            <td className="p-3 font-medium text-gray-800">{o.itemName}</td>
+                            <td className="p-3">
+                              <div>{o.date}</div>
+                              <div className="text-[10px] text-gray-500">{o.participants} Orang {o.transport && o.transport !== '-' ? `• ${o.transport}` : ''}</div>
+                            </td>
+                            <td className="p-3 font-bold text-[#6B3E26]">{o.totalPrice}</td>
+                            <td className="p-3">
+                              <span className={`px-2 py-1 rounded-full text-[10px] font-bold ${o.status === 'Baru' ? 'bg-yellow-100 text-yellow-800 border border-yellow-300' : o.status === 'Dikonfirmasi' ? 'bg-blue-100 text-blue-800 border border-blue-300' : o.status === 'Selesai' ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-red-100 text-red-800'}`}>
+                                {o.status}
+                              </span>
+                            </td>
+                            <td className="p-3 text-center space-x-1">
+                              <button
+                                onClick={() => handleUpdateOrderStatus(o.id, 'Dikonfirmasi')}
+                                className="px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-[10px] font-semibold"
+                                title="Set Dikonfirmasi"
+                              >
+                                Konfirmasi
+                              </button>
+                              <button
+                                onClick={() => handleUpdateOrderStatus(o.id, 'Selesai')}
+                                className="px-2 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-[10px] font-semibold"
+                                title="Set Selesai"
+                              >
+                                Selesai
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 2: LIVE EDITOR KONTEN APLIKASI */}
+            {adminTab === 'editor' && (
+              <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-6">
+                <div>
+                  <h2 className="font-serif text-xl font-bold text-[#2B1A10]">Editor Konten Aplikasi (Live Text Editor)</h2>
+                  <p className="text-xs text-gray-500">Ubah judul, narasi beranda, dan sejarah yang tampil ke seluruh pengguna secara instan</p>
+                </div>
+
+                <form onSubmit={handleSaveContent} className="space-y-4 max-w-3xl">
+                  <div>
+                    <label className="block text-xs font-bold text-[#6B3E26] mb-1">Judul Utama Hero (Beranda & Landing Page)</label>
+                    <input
+                      type="text"
+                      value={editHeroTitle}
+                      onChange={(e) => setEditHeroTitle(e.target.value)}
+                      className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B3E26]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#6B3E26] mb-1">Deskripsi Subjudul Hero</label>
+                    <textarea
+                      rows="3"
+                      value={editHeroSubtitle}
+                      onChange={(e) => setEditHeroSubtitle(e.target.value)}
+                      className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B3E26]"
+                    ></textarea>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#6B3E26] mb-1">Judul Bagian Sejarah</label>
+                    <input
+                      type="text"
+                      value={editHistTitle}
+                      onChange={(e) => setEditHistTitle(e.target.value)}
+                      className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B3E26]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#6B3E26] mb-1">Narasi Ringkasan Sejarah Sukaregang</label>
+                    <textarea
+                      rows="4"
+                      value={editHistDesc}
+                      onChange={(e) => setEditHistDesc(e.target.value)}
+                      className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B3E26]"
+                    ></textarea>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="px-6 py-3 rounded-xl bg-[#6B3E26] hover:bg-[#2B1A10] text-white font-bold text-xs shadow-md transition"
+                  >
+                    Simpan Perubahan Konten
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {/* TAB 3: MANAJEMEN KATALOG & LINK SHOPEE */}
+            {adminTab === 'products' && (
+              <div className="space-y-6">
+                {/* Form Input Tambah/Edit Produk */}
+                <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-4">
+                  <h2 className="font-serif text-xl font-bold text-[#2B1A10]">
+                    {editingProductId ? 'Edit Produk DOMUSA LEATHER' : 'Tambah Produk Baru ke Katalog DOMUSA LEATHER'}
+                  </h2>
+
+                  <form onSubmit={handleSaveProduct} className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div>
+                      <label className="block font-bold text-[#6B3E26] mb-1">Nama Produk</label>
+                      <input
+                        type="text"
+                        required
+                        value={pName}
+                        onChange={(e) => setPName(e.target.value)}
+                        placeholder="Contoh: DOMUSA LEATHER — Jaket Kulit..."
+                        className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-[#6B3E26] mb-1">Kategori Produk</label>
+                      <select
+                        value={pCategory}
+                        onChange={(e) => setPCategory(e.target.value)}
+                        className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 focus:outline-none"
+                      >
+                        <option value="Jaket Kulit Pria">Jaket Kulit Pria</option>
+                        <option value="Sepatu Pria & Wanita">Sepatu Pria & Wanita</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-[#6B3E26] mb-1">Harga Produk</label>
+                      <input
+                        type="text"
+                        required
+                        value={pPrice}
+                        onChange={(e) => setPPrice(e.target.value)}
+                        placeholder="Rp 1.550.000"
+                        className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-[#6B3E26] mb-1">Spesifikasi Material</label>
+                      <input
+                        type="text"
+                        value={pMaterial}
+                        onChange={(e) => setPMaterial(e.target.value)}
+                        placeholder="100% Kulit Domba Asli Garut"
+                        className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-[#6B3E26] mb-1">URL Gambar Produk</label>
+                      <input
+                        type="url"
+                        value={pImage}
+                        onChange={(e) => setPImage(e.target.value)}
+                        className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-[#6B3E26] mb-1">Link Tautan Shopee (Toko/Affiliate)</label>
+                      <input
+                        type="url"
+                        required
+                        value={pShopee}
+                        onChange={(e) => setPShopee(e.target.value)}
+                        placeholder="https://s.shopee.co.id/..."
+                        className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="md:col-span-2 flex items-center space-x-3 pt-2">
+                      <button
+                        type="submit"
+                        className="px-6 py-2.5 rounded-xl bg-[#6B3E26] hover:bg-[#2B1A10] text-white font-bold transition shadow"
+                      >
+                        {editingProductId ? 'Perbarui Produk' : 'Simpan ke Katalog'}
+                      </button>
+                      {editingProductId && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingProductId(null);
+                            setPName('');
+                          }}
+                          className="px-4 py-2.5 rounded-xl bg-gray-200 text-gray-700 font-semibold"
+                        >
+                          Batal
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                </div>
+
+                {/* List Produk yang Ada */}
+                <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-4">
+                  <h3 className="font-serif text-lg font-bold text-[#2B1A10]">Daftar Produk Aktif di Etalase ({products.length})</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {products.map(p => (
+                      <div key={p.id} className="p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/30 flex flex-col justify-between space-y-2">
+                        <div className="flex space-x-3">
+                          <img src={p.image} alt={p.name} className="w-16 h-16 rounded-lg object-cover border border-[#C89656]/40 flex-shrink-0" />
+                          <div className="overflow-hidden">
+                            <span className="text-[10px] font-bold text-[#C89656] uppercase">{p.category}</span>
+                            <h4 className="text-xs font-bold text-[#2B1A10] line-clamp-2">{p.name}</h4>
+                            <p className="text-xs font-bold text-[#6B3E26] mt-0.5">{p.price}</p>
+                          </div>
+                        </div>
+
+                        <div className="pt-2 border-t border-gray-200 flex items-center justify-between text-[11px]">
+                          <a
+                            href={p.shopeeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-orange-600 hover:underline font-bold flex items-center space-x-1"
+                          >
+                            <span>Tes Link Shopee</span>
+                            <Icon name="external-link" className="w-3 h-3" />
+                          </a>
+
+                          <div className="flex items-center space-x-2">
+                            <button
+                              onClick={() => {
+                                setEditingProductId(p.id);
+                                setPName(p.name);
+                                setPCategory(p.category);
+                                setPPrice(p.price);
+                                setPMaterial(p.material);
+                                setPImage(p.image);
+                                setPShopee(p.shopeeUrl);
+                                window.scrollTo({ top: 300, behavior: 'smooth' });
+                              }}
+                              className="text-blue-700 font-bold hover:underline"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              onClick={() => handleDeleteProduct(p.id)}
+                              className="text-red-600 font-bold hover:underline"
+                            >
+                              Hapus
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      // =======================================================================
+      // MENU 1: BERANDA PENGUNJUNG
+      // =======================================================================
+      const renderTabBeranda = () => {
+        return (
+          <div className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 animate-fadeIn">
+            {/* Header Sapaan Personal dengan Foto & Nama yang Sinkron */}
+            <div className="bg-gradient-to-r from-[#2B1A10] via-[#482818] to-[#2B1A10] rounded-3xl p-6 sm:p-10 text-[#FAF6F0] shadow-2xl border-2 border-[#DFB15B]/50 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+              <div className="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
+                <BrandLogo size="xl" showText={false} />
+              </div>
+
+              <div className="flex items-center space-x-4 sm:space-x-6 z-10">
+                <div className="relative group cursor-pointer" onClick={() => setCurrentRoute('profil')}>
+                  <img
+                    src={currentUser.avatar}
+                    alt={currentUser.name}
+                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-[#DFB15B] shadow-lg group-hover:scale-105 transition"
+                  />
+                  <div className="absolute bottom-0 right-0 bg-[#C89656] text-white p-1 rounded-full text-[10px] shadow">
+                    <Icon name="camera" className="w-3 h-3" />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-[#DFB15B]/20 text-[#DFB15B] text-[10px] font-bold uppercase tracking-wider">
+                    <span>Selamat Datang</span>
+                  </div>
+                  <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white">
+                    {currentUser.name}
+                  </h1>
+                  <p className="text-xs sm:text-sm text-gray-300">
+                    Jelajahi warisan kerajinan kulit asli Sukaregang Garut hari ini.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-3 z-10 w-full md:w-auto">
+                <button
+                  onClick={() => setCurrentRoute('peta')}
+                  className="flex-1 md:flex-none px-5 py-3 rounded-xl bg-[#DFB15B] hover:bg-yellow-400 text-[#2B1A10] font-bold text-xs sm:text-sm shadow-md transition whitespace-nowrap text-center"
+                >
+                  Buka Katalog DOMUSA
+                </button>
+                <button
+                  onClick={() => setCurrentRoute('tour')}
+                  className="flex-1 md:flex-none px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-[#FAF6F0] font-bold text-xs sm:text-sm border border-white/20 transition whitespace-nowrap text-center"
+                >
+                  Pesan Tour Guide
+                </button>
+              </div>
+            </div>
+
+            {/* Quick Action Navigation Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {[
+                { id: 'sejarah', title: 'Sejarah & Video Edukasi', subtitle: '4 Video Interaktif', icon: 'book-open', color: 'from-[#6B3E26] to-[#422415]' },
+                { id: 'peta', title: 'Katalog DOMUSA LEATHER', subtitle: 'Jaket & Sepatu Shopee', icon: 'shopping-bag', color: 'from-[#A05D3B] to-[#6B3E26]' },
+                { id: 'workshop', title: 'Workshop Pengrajin', subtitle: '3 Paket Pelatihan', icon: 'hammer', color: 'from-[#6B3E26] to-[#2B1A10]' },
+                { id: 'tour', title: 'Tour Guide Berlisensi', subtitle: 'Pemandu & Transport', icon: 'compass', color: 'from-[#2B1A10] to-[#1F1815]' }
+              ].map(action => (
+                <div
+                  key={action.id}
+                  onClick={() => setCurrentRoute(action.id)}
+                  className="bg-[#FFFDF9] rounded-2xl p-5 border-stitched shadow-leather hover:shadow-leather-lg cursor-pointer transition transform hover:-translate-y-1 space-y-3 flex flex-col justify-between"
+                >
+                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${action.color} text-[#DFB15B] flex items-center justify-center shadow`}>
+                    <Icon name={action.icon} className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-serif text-sm sm:text-base font-bold text-[#2B1A10] leading-snug">{action.title}</h3>
+                    <p className="text-[11px] text-gray-500 mt-0.5">{action.subtitle}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Sorotan Profil Pengrajin & Warisan Sukaregang */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 bg-[#FFFDF9] rounded-3xl p-6 sm:p-8 border-stitched shadow-leather space-y-6">
+                <div className="flex items-center justify-between border-b border-[#C89656]/30 pb-4">
+                  <div>
+                    <span className="text-[11px] font-bold text-[#C89656] uppercase tracking-wider">Warisan Budaya Garut</span>
+                    <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#2B1A10] mt-0.5">
+                      Dedikasi Pengrajin Kulit Sukaregang
+                    </h2>
+                  </div>
+                  <button
+                    onClick={() => setCurrentRoute('sejarah')}
+                    className="text-xs font-bold text-[#6B3E26] hover:underline flex items-center space-x-1"
+                  >
+                    <span>Baca Selengkapnya</span>
+                    <Icon name="arrow-right" className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                  <div className="rounded-2xl overflow-hidden shadow-md border-2 border-[#C89656]/40">
+                    <img
+                      src="https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80"
+                      alt="Pengrajin Kulit Sukaregang"
+                      className="w-full h-48 sm:h-56 object-cover"
+                    />
+                  </div>
+                  <div className="space-y-3 text-xs leading-relaxed text-gray-700">
+                    <p>
+                      Sukaregang bukan sekadar pusat perdagangan, melainkan denyut nadi kerajinan kulit yang telah menghidupi ribuan keluarga pengrajin turun-temurun selama lebih dari satu abad.
+                    </p>
+                    <p>
+                      Mulai dari proses penyamakan kulit ramah lingkungan, pemotongan presisi pola jaket, hingga jahitan tangan sepatu kantor premium, setiap helai produk lahir dari keahlian tangan lokal yang tak ternilai.
+                    </p>
+                    <div className="p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/40 text-[#6B3E26] font-semibold text-[11px]">
+                      💡 Ingin merasakan langsung proses pembuatan? Ikuti kelas mini workshop di Sukaregang bersama para maestro pengrajin!
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Rekomendasi Produk Pilihan Hari Ini */}
+              <div className="bg-[#FFFDF9] rounded-3xl p-6 border-stitched shadow-leather flex flex-col justify-between space-y-4">
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#C89656]">Produk Pilihan Hari Ini</span>
+                  <h3 className="font-serif text-lg font-bold text-[#2B1A10]">DOMUSA LEATHER Seri 01</h3>
+                  <div className="rounded-xl overflow-hidden border border-[#C89656]/30">
+                    <img
+                      src="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80"
+                      alt="Jaket DOMUSA Seri 01"
+                      className="w-full h-44 object-cover"
+                    />
+                  </div>
+                  <div className="flex justify-between items-center pt-2">
+                    <span className="text-sm font-black text-[#6B3E26]">Rp 1.550.000</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">100% Kulit Domba</span>
+                  </div>
+                  <p className="text-[11px] text-gray-600">Jaket kulit biker klasik Garut dengan tekstur lembut, adem saat dipakai siang hari, dan hangat saat malam.</p>
+                </div>
+
+                <a
+                  href="https://s.shopee.co.id/80E2niBnMW"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3 rounded-xl bg-[#6B3E26] hover:bg-[#2B1A10] text-white font-bold text-xs text-center shadow transition flex items-center justify-center space-x-1.5"
+                >
+                  <span>Beli Langsung di Shopee</span>
+                  <Icon name="external-link" className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // =======================================================================
+      // MENU 2: SEJARAH & PENGETAHUAN KULIT (4 EMBED YOUTUBE LENGKAP)
+      // =======================================================================
+      const renderTabSejarah = () => {
+        return (
+          <div className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fadeIn">
+            {/* Header Sejarah */}
+            <div className="text-center max-w-3xl mx-auto space-y-3">
+              <span className="text-xs font-bold tracking-widest uppercase text-[#C89656]">Warisan Edukasi & Seni Budaya</span>
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#2B1A10]">
+                Sejarah & Pengetahuan Kulit Sukaregang
+              </h1>
+              <p className="text-xs sm:text-sm text-gray-600">
+                Pahami riwayat panjang sentra kerajinan kulit Garut serta pelajari teknik pembedaan kulit asli melalui video interaktif.
+              </p>
+            </div>
+
+            {/* Sub-tab Switcher: Sejarah Sukaregang vs Edukasi Kulit */}
+            <div className="flex justify-center">
+              <div className="bg-[#FFFDF9] p-1.5 rounded-2xl border border-[#C89656]/50 shadow-md inline-flex space-x-2">
+                <button
+                  onClick={() => setSejarahTab('sejarah')}
+                  className={`px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center space-x-2 ${sejarahTab === 'sejarah' ? 'bg-[#6B3E26] text-white shadow' : 'text-gray-600 hover:text-[#6B3E26]'}`}
+                >
+                  <Icon name="book-open" className="w-4 h-4" />
+                  <span>Sejarah Sukaregang</span>
+                </button>
+                <button
+                  onClick={() => setSejarahTab('edukasi')}
+                  className={`px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center space-x-2 ${sejarahTab === 'edukasi' ? 'bg-[#6B3E26] text-white shadow' : 'text-gray-600 hover:text-[#6B3E26]'}`}
+                >
+                  <Icon name="sparkles" className="w-4 h-4" />
+                  <span>Pengetahuan & Ciri Kulit Asli</span>
+                </button>
+              </div>
+            </div>
+
+            {/* SUB-TAB 1: SEJARAH SUKAREGANG + VIDEO YOUTUBE UTAMA */}
+            {sejarahTab === 'sejarah' && (
+              <div className="space-y-8">
+                <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-10 border-stitched shadow-leather space-y-6">
+                  <div className="max-w-3xl space-y-4 text-xs sm:text-sm leading-relaxed text-gray-700">
+                    <h2 className="font-serif text-2xl font-bold text-[#2B1A10]">
+                      {appContent.historyTitle}
+                    </h2>
+                    <p>{appContent.historyDesc}</p>
+                    <p>
+                      Kawasan Sukaregang di Garut Kota mulai dikenal sejak dekade 1920-an ketika para penyamak kulit tradisional memanfaatkan air bersih dari aliran sungai pegunungan untuk proses pengerjaan kulit mentah menjadi lembaran siap jahit. Keunggulan kulit Garut terletak pada kelenturannya yang tahan lama, pori-pori alami yang bernapas, serta daya serap warna yang elegan.
+                    </p>
+                  </div>
+
+                  {/* Sematan Video YouTube 1: Sejarah Sukaregang */}
+                  <div className="space-y-3 pt-4 border-t border-[#C89656]/20">
+                    <div className="flex items-center space-x-2 text-[#6B3E26] font-bold text-sm">
+                      <Icon name="video" className="w-5 h-5 text-red-600" />
+                      <span>Tonton Dokumenter: Jejak Sejarah Sentra Kulit Sukaregang Garut</span>
+                    </div>
+
+                    <div className="relative w-full aspect-video rounded-2xl overflow-hidden shadow-2xl border-4 border-[#2B1A10] bg-black">
+                      <iframe
+                        src="https://www.youtube.com/embed/EEXRwNz6eiM"
+                        title="Dokumenter Sejarah Sukaregang Garut"
+                        className="w-full h-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                      ></iframe>
+                    </div>
+                    <p className="text-[11px] text-gray-500 italic text-center">
+                      Sumber: Dokumenter Edukasi Sukaregang Garut (YouTube resmi)
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* SUB-TAB 2: EDUKASI PENGETAHUAN KULIT + 3 EMBED YOUTUBE */}
+            {sejarahTab === 'edukasi' && (
+              <div className="space-y-8">
+                {/* Panduan Ringkas Ciri Kulit */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#6B3E26] text-[#DFB15B] flex items-center justify-center font-bold text-base">
+                      1
+                    </div>
+                    <h3 className="font-serif text-base font-bold text-[#2B1A10]">Uji Aroma Samak Alami</h3>
+                    <p className="text-xs text-gray-600 leading-relaxed">
+                      Kulit asli memiliki aroma hewani khas yang tersamak (tanning aroma) yang lembut dan tidak menusuk, sedangkan bahan imitasi/sintetis berbau kimiawi atau plastik menyengat.
+                    </p>
+                  </div>
+
+                  <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#6B3E26] text-[#DFB15B] flex items-center justify-center font-bold text-base">
+                      2
+                    </div>
+                    <h3 className="font-serif text-base font-bold text-[#2B1A10]">Struktur Pori & Kerutan</h3>
+                    <p className="text-xs text-gray-600 leading-relaxed">
+                      Tekan permukaan dengan jempol. Kulit asli akan membentuk pola kerutan mikro alami yang dinamis, tidak monoton seperti cetakan mesin sintetis.
+                    </p>
+                  </div>
+
+                  <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#6B3E26] text-[#DFB15B] flex items-center justify-center font-bold text-base">
+                      3
+                    </div>
+                    <h3 className="font-serif text-base font-bold text-[#2B1A10]">Ketahanan Suhu Panas</h3>
+                    <p className="text-xs text-gray-600 leading-relaxed">
+                      Kulit asli tahan terhadap kontak api singkat (tidak langsung berkerut leleh seperti plastik sintetis), menghasilkan aroma rambut terbakar bukan aroma terbakar plastik.
+                    </p>
+                  </div>
+                </div>
+
+                {/* 3 Video Edukasi YouTube Wajib */}
+                <div className="space-y-6">
+                  <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#2B1A10] border-b border-[#C89656]/30 pb-3">
+                    Video Panduan & Proses Produksi Kulit
+                  </h2>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {/* Video 1: Cara Membedakan Kulit Asli dan Palsu */}
+                    <div className="bg-[#FFFDF9] rounded-2xl p-4 border-stitched shadow-leather space-y-3 flex flex-col justify-between">
+                      <div className="space-y-2">
+                        <span className="text-[10px] font-bold text-[#C89656] uppercase tracking-wider">Video Edukasi 1</span>
+                        <h3 className="font-serif text-sm font-bold text-[#2B1A10]">Cara Membedakan Kulit Asli dan Palsu</h3>
+                        <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow border-2 border-[#2B1A10] bg-black">
+                          <iframe
+                            src="https://www.youtube.com/embed/FO5dXvT-WqM"
+                            title="Cara Membedakan Kulit Asli dan Palsu"
+                            className="w-full h-full"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                          ></iframe>
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-gray-500">Tutorial komprehensif menguji kualitas lembaran kulit mentah dan produk jadi.</p>
+                    </div>
+
+                    {/* Video 2: Cara Membuat Sepatu Kulit */}
+                    <div className="bg-[#FFFDF9] rounded-2xl p-4 border-stitched shadow-leather space-y-3 flex flex-col justify-between">
+                      <div className="space-y-2">
+                        <span className="text-[10px] font-bold text-[#C89656] uppercase tracking-wider">Video Edukasi 2</span>
+                        <h3 className="font-serif text-sm font-bold text-[#2B1A10]">Proses Pembuatan Sepatu Kulit</h3>
+                        <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow border-2 border-[#2B1A10] bg-black">
+                          <iframe
+                            src="https://www.youtube.com/embed/htDED7BcwkE"
+                            title="Cara Membuat Sepatu Kulit"
+                            className="w-full h-full"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                          ></iframe>
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-gray-500">Melihat tangan terampil perajin memasang pola atas, sol sol sepatu, dan penjahitan Goodyear.</p>
+                    </div>
+
+                    {/* Video 3: Cara Membuat Jaket Kulit */}
+                    <div className="bg-[#FFFDF9] rounded-2xl p-4 border-stitched shadow-leather space-y-3 flex flex-col justify-between">
+                      <div className="space-y-2">
+                        <span className="text-[10px] font-bold text-[#C89656] uppercase tracking-wider">Video Edukasi 3</span>
+                        <h3 className="font-serif text-sm font-bold text-[#2B1A10]">Proses Pembuatan Jaket Kulit</h3>
+                        <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow border-2 border-[#2B1A10] bg-black">
+                          <iframe
+                            src="https://www.youtube.com/embed/ChxNzPNPG7A"
+                            title="Cara Membuat Jaket Kulit"
+                            className="w-full h-full"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                          ></iframe>
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-gray-500">Tahapan seleksi lembaran kulit domba super hingga perakitan jaket biker siap pakai.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      // =======================================================================
+      // MENU 3: PETA KAWASAN & KATALOG RESMI DOMUSA LEATHER
+      // =======================================================================
+      const renderTabPetaDanBelanja = () => {
+        const filteredProducts = products.filter(p => {
+          if (catalogFilter === 'Semua') return true;
+          return p.category === catalogFilter;
+        });
+
+        return (
+          <div className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12 animate-fadeIn">
+            {/* Bagian 1: Peta Kawasan Sentra Kulit Sukaregang */}
+            <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-8 border-stitched shadow-leather space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#C89656]/30 pb-4">
+                <div>
+                  <span className="text-xs font-bold tracking-widest uppercase text-[#C89656]">Peta Navigasi Sentra</span>
+                  <h2 className="font-serif text-2xl font-bold text-[#2B1A10]">
+                    Peta Kawasan Sentra Kulit Sukaregang Garut
+                  </h2>
+                </div>
+                <div className="flex items-center space-x-2 text-xs text-[#6B3E26] font-semibold">
+                  <Icon name="map-pin" className="w-4 h-4 text-red-600" />
+                  <span>Jl. Gagak Lumayung, Sukaregang, Garut</span>
+                </div>
+              </div>
+
+              {/* Embed Google Maps Kawasan Sukaregang Garut */}
+              <div className="relative w-full h-[320px] sm:h-[420px] rounded-2xl overflow-hidden shadow-xl border-4 border-[#2B1A10]">
+                <iframe
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3958.4116565158654!2d107.90676457499912!3d-7.214436592791448!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68b1c4dc1eb855%3A0xc331ecdeee74ff90!2sSentra%20Kerajinan%20Kulit%20Sukaregang!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid"
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  allowFullScreen=""
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title="Peta Sentra Kulit Sukaregang Garut"
+                ></iframe>
+              </div>
+
+              {/* Titik Lokasi Penting */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                <div className="p-3.5 rounded-xl bg-[#FAF6F0] border border-[#C89656]/40 flex items-center space-x-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#6B3E26] text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+                    A
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-[#2B1A10]">Galeri DOMUSA LEATHER</h4>
+                    <p className="text-[11px] text-gray-500">Pusat Jaket & Sepatu Kulit Asli</p>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#FAF6F0] border border-[#C89656]/40 flex items-center space-x-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#A05D3B] text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+                    B
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-[#2B1A10]">Pabrik Penyamakan Alami</h4>
+                    <p className="text-[11px] text-gray-500">Pengolahan Kulit Sapi & Domba</p>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#FAF6F0] border border-[#C89656]/40 flex items-center space-x-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#C89656] text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+                    C
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-[#2B1A10]">Studio Workshop Pengrajin</h4>
+                    <p className="text-[11px] text-gray-500">Kelas Belajar Saddle Stitch</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bagian 2: Katalog Produk Resmi DOMUSA LEATHER */}
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span className="text-xs font-bold tracking-widest uppercase text-[#C89656]">Etalase Belanja Resmi</span>
+                  <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#2B1A10]">
+                    Katalog Resmi DOMUSA LEATHER
+                  </h2>
+                  <p className="text-xs text-gray-600 mt-1">
+                    Semua produk terbuat dari 100% kulit asli Garut. Klik tombol beli untuk transaksi langsung di toko Shopee resmi.
+                  </p>
+                </div>
+
+                {/* Filter Kategori */}
+                <div className="flex items-center space-x-2 bg-[#FFFDF9] p-1.5 rounded-2xl border border-[#C89656]/40 shadow-sm overflow-x-auto no-scrollbar">
+                  {['Semua', 'Jaket Kulit Pria', 'Sepatu Pria & Wanita'].map(cat => (
+                    <button
+                      key={cat}
+                      onClick={() => setCatalogFilter(cat)}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${catalogFilter === cat ? 'bg-[#6B3E26] text-white shadow' : 'text-gray-600 hover:text-[#6B3E26]'}`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Grid Produk DOMUSA LEATHER */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {filteredProducts.map(product => (
+                  <div
+                    key={product.id}
+                    className="bg-[#FFFDF9] rounded-2xl overflow-hidden border-stitched shadow-leather hover:shadow-leather-lg transition-all transform hover:-translate-y-1 flex flex-col justify-between"
+                  >
+                    <div>
+                      {/* Product Image */}
+                      <div className="relative w-full h-56 bg-gray-100 overflow-hidden group">
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                        />
+                        <div className="absolute top-3 left-3 bg-[#2B1A10]/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-bold text-[#DFB15B] border border-[#DFB15B]/40">
+                          {product.category}
+                        </div>
+                      </div>
+
+                      {/* Product Content */}
+                      <div className="p-5 space-y-2">
+                        <h3 className="font-serif text-sm font-bold text-[#2B1A10] leading-snug line-clamp-2">
+                          {product.name}
+                        </h3>
+                        <p className="text-[11px] text-gray-500 leading-relaxed line-clamp-2">
+                          {product.material}
+                        </p>
+                        <div className="pt-1">
+                          <span className="text-base font-black text-[#6B3E26] font-sans">
+                            {product.price}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Tombol Beli di Shopee Langsung (Buka Tab Baru) */}
+                    <div className="p-5 pt-0">
+                      <a
+                        href={product.shopeeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-3 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] hover:from-[#F97316] hover:to-[#EA580C] text-white font-bold text-xs shadow-md transition flex items-center justify-center space-x-2"
+                      >
+                        <Icon name="shopping-bag" className="w-4 h-4" />
+                        <span>Beli di Shopee</span>
+                        <Icon name="external-link" className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // =======================================================================
+      // MENU 4: WORKSHOP & SEMINAR PENGRAJIN
+      // =======================================================================
+      const renderTabWorkshop = () => {
+        const [selectedWorkshop, setSelectedWorkshop] = useState(DEFAULT_WORKSHOPS[0]);
+        const [wsName, setWsName] = useState(currentUser.name);
+        const [wsPhone, setWsPhone] = useState('081234567890');
+        const [wsDate, setWsDate] = useState('2026-12-10');
+        const [wsPax, setWsPax] = useState(1);
+
+        const handleSubmitWorkshop = (e) => {
+          e.preventDefault();
+          if (!wsName || !wsPhone || !wsDate) {
+            alert('Mohon isi formulir dengan lengkap.');
+            return;
+          }
+
+          const pricePerPax = parseInt(selectedWorkshop.price.replace(/[^0-9]/g, '')) || 125000;
+          const totalFormatted = `Rp ${(pricePerPax * wsPax).toLocaleString('id-ID')}`;
+
+          handleBookWorkshop({
+            name: wsName,
+            phone: wsPhone,
+            date: wsDate,
+            pax: wsPax,
+            workshopTitle: selectedWorkshop.title,
+            totalPrice: totalFormatted
+          });
+        };
+
+        return (
+          <div className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 animate-fadeIn">
+            {/* Header Workshop */}
+            <div className="text-center max-w-3xl mx-auto space-y-3">
+              <span className="text-xs font-bold tracking-widest uppercase text-[#C89656]">Pengalaman Edukasi Langsung</span>
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#2B1A10]">
+                Workshop Kerajinan Kulit Garut
+              </h1>
+              <p className="text-xs sm:text-sm text-gray-600">
+                Belajar langsung dari para perajin kulit profesional Sukaregang. Buat dan bawa pulang kerajinan kulit buatan tangan Anda sendiri!
+              </p>
+            </div>
+
+            {/* Pilihan 3 Paket Workshop */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {DEFAULT_WORKSHOPS.map(ws => (
+                <div
+                  key={ws.id}
+                  onClick={() => setSelectedWorkshop(ws)}
+                  className={`bg-[#FFFDF9] rounded-3xl p-6 border-stitched shadow-leather cursor-pointer transition-all transform hover:-translate-y-1 flex flex-col justify-between space-y-4 ${selectedWorkshop.id === ws.id ? 'ring-2 ring-[#6B3E26] bg-amber-50/30' : ''}`}
+                >
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-start">
+                      <span className="px-2.5 py-1 rounded-full bg-[#6B3E26]/10 text-[#6B3E26] text-[10px] font-bold uppercase">
+                        {ws.level}
+                      </span>
+                      <span className="text-xs font-bold text-gray-500 flex items-center space-x-1">
+                        <Icon name="clock" className="w-3.5 h-3.5" />
+                        <span>{ws.duration}</span>
+                      </span>
+                    </div>
+
+                    <h3 className="font-serif text-base font-bold text-[#2B1A10] leading-snug">{ws.title}</h3>
+                    <p className="text-xs text-gray-600 leading-relaxed">{ws.description}</p>
+
+                    <div className="space-y-1.5 pt-2">
+                      <p className="text-[11px] font-bold text-[#6B3E26]">Fasilitas Termasuk:</p>
+                      {ws.includes.map((inc, i) => (
+                        <div key={i} className="flex items-center space-x-1.5 text-xs text-gray-700">
+                          <Icon name="check-circle" className="w-3.5 h-3.5 text-green-700" />
+                          <span>{inc}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-[#C89656]/20 flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] text-gray-500 block">Biaya Pelatihan</span>
+                      <span className="text-sm font-black text-[#6B3E26]">{ws.price}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className={`px-4 py-2 rounded-xl text-xs font-bold transition ${selectedWorkshop.id === ws.id ? 'bg-[#6B3E26] text-white shadow' : 'bg-[#FAF6F0] text-[#6B3E26] hover:bg-[#C89656] hover:text-white'}`}
+                    >
+                      {selectedWorkshop.id === ws.id ? 'Terpilih' : 'Pilih Paket'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Formulir Pendaftaran Workshop */}
+            <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-10 border-stitched shadow-leather max-w-3xl mx-auto space-y-6">
+              <div className="border-b border-[#C89656]/30 pb-4">
+                <span className="text-xs font-bold text-[#C89656] uppercase">Formulir Pendaftaran</span>
+                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2B1A10]">
+                  Reservasi Jadwal Workshop Anda
+                </h3>
+                <p className="text-xs text-gray-600 mt-1">Paket yang dipilih: <strong className="text-[#6B3E26]">{selectedWorkshop.title}</strong></p>
+              </div>
+
+              <form onSubmit={handleSubmitWorkshop} className="space-y-4 text-xs">
+                <div>
+                  <label className="block font-bold text-[#6B3E26] mb-1">Nama Lengkap Peserta</label>
+                  <input
+                    type="text"
+                    required
+                    value={wsName}
+                    onChange={(e) => setWsName(e.target.value)}
+                    className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-[#6B3E26] mb-1">Nomor WhatsApp Aktif</label>
+                  <input
+                    type="tel"
+                    required
+                    value={wsPhone}
+                    onChange={(e) => setWsPhone(e.target.value)}
+                    className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-bold text-[#6B3E26] mb-1">Tanggal Pelaksanaan</label>
+                    <input
+                      type="date"
+                      required
+                      value={wsDate}
+                      onChange={(e) => setWsDate(e.target.value)}
+                      className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-[#6B3E26] mb-1">Jumlah Peserta</label>
+                    <select
+                      value={wsPax}
+                      onChange={(e) => setWsPax(parseInt(e.target.value))}
+                      className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none"
+                    >
+                      {[1, 2, 3, 4, 5, 6, 8, 10, 15, 20].map(n => (
+                        <option key={n} value={n}>{n} Orang</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#FAF6F0] border border-[#C89656]/30 flex justify-between items-center text-sm">
+                  <span className="font-bold text-[#2B1A10]">Total Biaya ({wsPax} Peserta):</span>
+                  <span className="font-serif font-black text-lg text-[#6B3E26]">
+                    Rp {((parseInt(selectedWorkshop.price.replace(/[^0-9]/g, '')) || 125000) * wsPax).toLocaleString('id-ID')}
+                  </span>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-4 rounded-xl bg-[#6B3E26] hover:bg-[#2B1A10] text-white font-bold text-sm shadow-xl transition"
+                >
+                  Konfirmasi Pendaftaran Workshop
+                </button>
+              </form>
+            </div>
+          </div>
+        );
+      };
+
+      // =======================================================================
+      // MENU 5: TOUR GUIDE & KENDARAAN WISATA
+      // =======================================================================
+      const renderTabTourGuide = () => {
+        const [selectedGuide, setSelectedGuide] = useState(DEFAULT_TOUR_GUIDES[0]);
+        const [tgName, setTgName] = useState(currentUser.name);
+        const [tgPhone, setTgPhone] = useState('081234567890');
+        const [tgDate, setTgDate] = useState('2026-12-12');
+        const [tgPax, setTgPax] = useState(2);
+        const [tgTransport, setTgTransport] = useState('Walking Tour (1-3 Orang)');
+
+        // Validasi Kendaraan: Jika >= 4 orang, bisa pilih Hiace / Mobil Wisata
+        const handlePaxChange = (num) => {
+          setTgPax(num);
+          if (num >= 4) {
+            setTgTransport('Mobil Wisata / Hiace Wisatawan');
+          } else {
+            setTgTransport('Walking Tour (1-3 Orang)');
+          }
+        };
+
+        const handleSubmitTourGuide = (e) => {
+          e.preventDefault();
+          if (!tgName || !tgPhone || !tgDate) {
+            alert('Mohon lengkapi formulir pemesanan pemandu.');
+            return;
+          }
+
+          const baseFee = 250000;
+          const transportFee = tgTransport.includes('Hiace') ? 400000 : 0;
+          const totalFormatted = `Rp ${(baseFee + transportFee).toLocaleString('id-ID')}`;
+
+          handleBookTourGuide({
+            name: tgName,
+            phone: tgPhone,
+            date: tgDate,
+            pax: tgPax,
+            guideName: `${selectedGuide.name} (${selectedGuide.role})`,
+            transport: tgTransport,
+            totalPrice: totalFormatted
+          });
+        };
+
+        return (
+          <div className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 animate-fadeIn">
+            {/* Header Tour Guide */}
+            <div className="text-center max-w-3xl mx-auto space-y-3">
+              <span className="text-xs font-bold tracking-widest uppercase text-[#C89656]">Pemandu Resmi Sukaregang</span>
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#2B1A10]">
+                Tour Guide & Kendaraan Wisata Sukaregang
+              </h1>
+              <p className="text-xs sm:text-sm text-gray-600">
+                Dapatkan pengalaman terbaik menjelajahi gang sentra kulit, pusat penyamakan tersembunyi, dan toko DOMUSA LEATHER bersama pemandu lokal berlisensi.
+              </p>
+            </div>
+
+            {/* Pilihan 3 Pemandu Lokal */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {DEFAULT_TOUR_GUIDES.map(guide => (
+                <div
+                  key={guide.id}
+                  onClick={() => setSelectedGuide(guide)}
+                  className={`bg-[#FFFDF9] rounded-3xl p-6 border-stitched shadow-leather cursor-pointer transition-all transform hover:-translate-y-1 flex flex-col justify-between space-y-4 ${selectedGuide.id === guide.id ? 'ring-2 ring-[#6B3E26] bg-amber-50/30' : ''}`}
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center space-x-4">
+                      <img
+                        src={guide.image}
+                        alt={guide.name}
+                        className="w-16 h-16 rounded-2xl object-cover border-2 border-[#C89656]/50 shadow"
+                      />
+                      <div>
+                        <h3 className="font-serif text-base font-bold text-[#2B1A10]">{guide.name}</h3>
+                        <p className="text-[11px] text-[#C89656] font-semibold">{guide.role}</p>
+                        <div className="flex items-center space-x-1 text-xs text-amber-600 font-bold mt-1">
+                          <Icon name="star" className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                          <span>{guide.rating} ({guide.reviewsCount} Ulasan)</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="text-xs text-gray-600 space-y-1.5 pt-2 border-t border-gray-100">
+                      <p><strong>Pengalaman:</strong> {guide.experience}</p>
+                      <p><strong>Spesialisasi:</strong> {guide.specialty}</p>
+                      <p><strong>Bahasa:</strong> {guide.languages}</p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className={`w-full py-2.5 rounded-xl text-xs font-bold transition ${selectedGuide.id === guide.id ? 'bg-[#6B3E26] text-white shadow' : 'bg-[#FAF6F0] text-[#6B3E26]'}`}
+                  >
+                    {selectedGuide.id === guide.id ? 'Pemandu Terpilih' : 'Pilih Pemandu Ini'}
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* Form Pemesanan Tour Guide */}
+            <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-10 border-stitched shadow-leather max-w-3xl mx-auto space-y-6">
+              <div className="border-b border-[#C89656]/30 pb-4">
+                <span className="text-xs font-bold text-[#C89656] uppercase">Formulir Reservasi Pemandu</span>
+                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2B1A10]">
+                  Pesan Pemandu & Armada Wisata
+                </h3>
+                <p className="text-xs text-gray-600 mt-1">Pemandu yang dipilih: <strong className="text-[#6B3E26]">{selectedGuide.name}</strong></p>
+              </div>
+
+              <form onSubmit={handleSubmitTourGuide} className="space-y-4 text-xs">
+                <div>
+                  <label className="block font-bold text-[#6B3E26] mb-1">Nama Lengkap Pemesan</label>
+                  <input
+                    type="text"
+                    required
+                    value={tgName}
+                    onChange={(e) => setTgName(e.target.value)}
+                    className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-[#6B3E26] mb-1">Nomor WhatsApp</label>
+                  <input
+                    type="tel"
+                    required
+                    value={tgPhone}
+                    onChange={(e) => setTgPhone(e.target.value)}
+                    className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-bold text-[#6B3E26] mb-1">Tanggal Kunjungan</label>
+                    <input
+                      type="date"
+                      required
+                      value={tgDate}
+                      onChange={(e) => setTgDate(e.target.value)}
+                      className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-[#6B3E26] mb-1">Jumlah Peserta</label>
+                    <select
+                      value={tgPax}
+                      onChange={(e) => handlePaxChange(parseInt(e.target.value))}
+                      className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none"
+                    >
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15].map(n => (
+                        <option key={n} value={n}>{n} Orang</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Pilihan Moda Transportasi */}
+                <div>
+                  <label className="block font-bold text-[#6B3E26] mb-1">Pilihan Moda Transportasi</label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div
+                      onClick={() => setTgTransport('Walking Tour (1-3 Orang)')}
+                      className={`p-3.5 rounded-xl border cursor-pointer transition ${tgTransport === 'Walking Tour (1-3 Orang)' ? 'border-[#6B3E26] bg-amber-50/50' : 'border-gray-200 bg-[#FAF6F0]'}`}
+                    >
+                      <h4 className="font-bold text-[#2B1A10]">Walking Tour (Jalan Kaki)</h4>
+                      <p className="text-[11px] text-gray-500 mt-0.5">Maksimal 1-3 orang. Menelusuri gang sentra kulit lebih dekat.</p>
+                      <span className="text-xs font-bold text-[#6B3E26] mt-2 block">+ Rp 0 (Termasuk Biaya Guide)</span>
+                    </div>
+
+                    <div
+                      onClick={() => {
+                        if (tgPax < 4) {
+                          alert('Kendaraan Mobil Wisata / Hiace dianjurkan untuk rombongan minimal 4 orang. Silakan atur jumlah peserta minimal 4 orang.');
+                        } else {
+                          setTgTransport('Mobil Wisata / Hiace Wisatawan');
+                        }
+                      }}
+                      className={`p-3.5 rounded-xl border cursor-pointer transition ${tgTransport === 'Mobil Wisata / Hiace Wisatawan' ? 'border-[#6B3E26] bg-amber-50/50' : 'border-gray-200 bg-[#FAF6F0]'} ${tgPax < 4 ? 'opacity-60' : ''}`}
+                    >
+                      <h4 className="font-bold text-[#2B1A10]">Mobil Wisata / Hiace</h4>
+                      <p className="text-[11px] text-gray-500 mt-0.5">Khusus rombongan (Min. 4 orang). Ber-AC, nyaman antarpabrik.</p>
+                      <span className="text-xs font-bold text-[#6B3E26] mt-2 block">+ Rp 400.000 / Rombongan</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#FAF6F0] border border-[#C89656]/30 flex justify-between items-center text-sm">
+                  <span className="font-bold text-[#2B1A10]">Total Estimasi Biaya:</span>
+                  <span className="font-serif font-black text-lg text-[#6B3E26]">
+                    Rp {(250000 + (tgTransport.includes('Hiace') ? 400000 : 0)).toLocaleString('id-ID')}
+                  </span>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-4 rounded-xl bg-[#6B3E26] hover:bg-[#2B1A10] text-white font-bold text-sm shadow-xl transition"
+                >
+                  Pesan Tour Guide Sekarang
+                </button>
+              </form>
+            </div>
+          </div>
+        );
+      };
+
+      // =======================================================================
+      // MENU 6: PROFIL PENGGUNA (EDIT NAMA & FOTO + RIWAYAT PESANAN)
+      // =======================================================================
+      const renderTabProfil = () => {
+        const [isEditing, setIsEditing] = useState(false);
+        const [tempName, setTempName] = useState(currentUser.name);
+        const fileInputRef = useRef(null);
+
+        // Filter User's Orders
+        const myOrders = orders.filter(o => o.customerName.toLowerCase() === currentUser.name.toLowerCase() || o.customerName === 'Wisatawan Garut');
+
+        // Handle Photo Upload
+        const handlePhotoUpload = (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const updated = { ...currentUser, avatar: reader.result };
+              setCurrentUser(updated);
+              localStorage.setItem('sukaregang_user_session_v4', JSON.stringify(updated));
+              showToast('Foto profil berhasil diperbarui!');
+            };
+            reader.readAsDataURL(file);
+          }
+        };
+
+        const handleSaveName = (e) => {
+          e.preventDefault();
+          if (!tempName.trim()) return;
+          const updated = { ...currentUser, name: tempName.trim() };
+          setCurrentUser(updated);
+          localStorage.setItem('sukaregang_user_session_v4', JSON.stringify(updated));
+          setIsEditing(false);
+          showToast('Nama profil berhasil disimpan!');
+        };
+
+        return (
+          <div className="w-full flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fadeIn">
+            {/* Kartu Profil Identitas Mewah */}
+            <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-10 border-stitched shadow-leather space-y-6">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-8">
+                {/* Avatar with Upload Button */}
+                <div className="relative group flex-shrink-0">
+                  <img
+                    src={currentUser.avatar}
+                    alt={currentUser.name}
+                    className="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-[#C89656] shadow-xl"
+                  />
+                  <button
+                    onClick={() => fileInputRef.current.click()}
+                    className="absolute bottom-1 right-1 bg-[#6B3E26] hover:bg-[#2B1A10] text-[#DFB15B] p-2 rounded-full shadow-lg border border-[#DFB15B] transition"
+                    title="Ubah Foto Profil"
+                  >
+                    <Icon name="camera" className="w-4 h-4" />
+                  </button>
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handlePhotoUpload}
+                    accept="image/*"
+                    className="hidden"
+                  />
+                </div>
+
+                <div className="space-y-2 text-center sm:text-left flex-1">
+                  <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#6B3E26]/10 text-[#6B3E26] text-xs font-bold uppercase">
+                    <Icon name="shield-check" className="w-3.5 h-3.5" />
+                    <span>Akun Pengunjung Resmi</span>
+                  </div>
+
+                  {isEditing ? (
+                    <form onSubmit={handleSaveName} className="flex items-center space-x-2 pt-1">
+                      <input
+                        type="text"
+                        value={tempName}
+                        onChange={(e) => setTempName(e.target.value)}
+                        className="p-2 rounded-xl bg-[#FAF6F0] border border-[#C89656] text-sm font-bold text-[#2B1A10] focus:outline-none"
+                      />
+                      <button
+                        type="submit"
+                        className="px-4 py-2 bg-[#6B3E26] text-white rounded-xl text-xs font-bold"
+                      >
+                        Simpan
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsEditing(false)}
+                        className="px-3 py-2 bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold"
+                      >
+                        Batal
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="flex items-center justify-center sm:justify-start space-x-3">
+                      <h2 className="font-serif text-2xl font-bold text-[#2B1A10]">{currentUser.name}</h2>
+                      <button
+                        onClick={() => setIsEditing(true)}
+                        className="text-xs text-[#C89656] hover:underline font-bold flex items-center space-x-1"
+                      >
+                        <Icon name="edit" className="w-3.5 h-3.5" />
+                        <span>Edit Nama</span>
+                      </button>
+                    </div>
+                  )}
+
+                  <p className="text-xs text-gray-500">{currentUser.email}</p>
+                  <p className="text-xs text-gray-400">Terdaftar sejak: {currentUser.joinedDate}</p>
+                </div>
+
+                {/* Logout Button */}
+                <div>
+                  <button
+                    onClick={() => {
+                      localStorage.removeItem('sukaregang_user_session_v4');
+                      setCurrentRoute('landing');
+                      showToast('Anda telah keluar.');
+                    }}
+                    className="px-4 py-2.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-800 font-bold text-xs flex items-center space-x-1.5 transition"
+                  >
+                    <Icon name="log-out" className="w-4 h-4" />
+                    <span>Keluar Akun</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Riwayat Pesanan Pengguna */}
+            <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-8 border-stitched shadow-leather space-y-4">
+              <div className="flex justify-between items-center border-b border-[#C89656]/30 pb-3">
+                <h3 className="font-serif text-xl font-bold text-[#2B1A10]">Riwayat Pemesanan Saya</h3>
+                <span className="text-xs text-[#6B3E26] font-bold">{myOrders.length} Pesanan</span>
+              </div>
+
+              {myOrders.length === 0 ? (
+                <div className="text-center py-8 text-xs text-gray-500">
+                  <p>Anda belum memiliki riwayat pemesanan Tour Guide atau Workshop.</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {myOrders.map(order => (
+                    <div key={order.id} className="p-4 rounded-2xl bg-[#FAF6F0] border border-[#C89656]/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                      <div className="space-y-1">
+                        <div className="flex items-center space-x-2">
+                          <span className="font-mono text-xs font-bold text-[#6B3E26]">{order.id}</span>
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${order.type === 'Tour Guide' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}`}>
+                            {order.type}
+                          </span>
+                        </div>
+                        <h4 className="text-xs sm:text-sm font-bold text-[#2B1A10]">{order.itemName}</h4>
+                        <p className="text-[11px] text-gray-500">Tanggal: {order.date} • {order.participants} Peserta</p>
+                      </div>
+
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-1">
+                        <span className="text-xs sm:text-sm font-black text-[#6B3E26]">{order.totalPrice}</span>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${order.status === 'Baru' ? 'bg-yellow-100 text-yellow-800' : order.status === 'Dikonfirmasi' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}`}>
+                          {order.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      };
+
+      // =======================================================================
+      // MODAL BUKTI PEMESANAN RESMI
+      // =======================================================================
+      const renderBookingModal = () => {
+        if (!bookingModal) return null;
+
+        return (
+          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
+            <div className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 sm:p-8 border-stitched shadow-2xl space-y-5">
+              <div className="text-center space-y-2">
+                <div className="w-14 h-14 bg-green-100 text-green-700 rounded-full mx-auto flex items-center justify-center">
+                  <Icon name="check-circle" className="w-8 h-8" />
+                </div>
+                <h3 className="font-serif text-xl font-bold text-[#2B1A10]">{bookingModal.title}</h3>
+                <div className="inline-block px-3 py-1 bg-[#FAF6F0] rounded-lg border border-[#C89656]/50 text-xs font-mono font-bold text-[#6B3E26]">
+                  Kode Reservasi: {bookingModal.code}
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#FAF6F0] space-y-2 text-xs border border-gray-200">
+                {bookingModal.details.map((d, i) => (
+                  <div key={i} className="flex justify-between border-b border-gray-100 pb-1">
+                    <span className="text-gray-500">{d.label}</span>
+                    <span className="font-bold text-[#2B1A10]">{d.value}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-2">
+                <a
+                  href={`https://wa.me/6281223456789?text=${encodeURIComponent(bookingModal.waText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-xs flex items-center justify-center space-x-2 shadow"
+                >
+                  <Icon name="phone" className="w-4 h-4" />
+                  <span>Konfirmasi via WhatsApp Pengelola</span>
+                </a>
+
+                <button
+                  onClick={() => setBookingModal(null)}
+                  className="w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs"
+                >
+                  Tutup Tanda Terima
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // =======================================================================
+      // FLOATING AI CHATBOT (KANG SUKAR)
+      // =======================================================================
+      const renderAiChatbot = () => {
+        return (
+          <>
+            {/* Floating Action Button */}
+            <button
+              onClick={() => setIsAiOpen(true)}
+              className="fixed bottom-20 md:bottom-8 right-5 z-40 p-4 rounded-full bg-gradient-to-r from-[#6B3E26] to-[#2B1A10] text-[#DFB15B] shadow-2xl border-2 border-[#DFB15B] hover:scale-105 transition-all flex items-center space-x-2 group"
+              title="Tanya Asisten Pintar Sukaregang"
+            >
+              <Icon name="sparkles" className="w-6 h-6 animate-pulse" />
+              <span className="hidden sm:inline font-serif font-bold text-xs text-white">Tanya Kang Sukar</span>
+            </button>
+
+            {/* Chatbot Modal */}
+            {isAiOpen && (
+              <div className="fixed bottom-20 md:bottom-24 right-4 sm:right-8 z-50 w-[92vw] sm:w-96 max-h-[550px] h-[75vh] bg-[#FFFDF9] rounded-3xl border-stitched shadow-2xl flex flex-col overflow-hidden animate-fadeIn">
+                {/* Header Chat */}
+                <div className="p-4 bg-[#2B1A10] text-white flex items-center justify-between border-b border-[#C89656]/50">
+                  <div className="flex items-center space-x-2.5">
+                    <div className="w-8 h-8 rounded-full bg-[#DFB15B] text-[#2B1A10] flex items-center justify-center font-serif font-bold text-sm">
+                      S
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-white">Kang Sukar (Asisten AI)</h4>
+                      <p className="text-[10px] text-[#DFB15B]">Sukaregang Discovery Assistant</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setIsAiOpen(false)}
+                    className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                {/* Messages Body */}
+                <div className="flex-1 p-4 space-y-3 overflow-y-auto text-xs bg-[#FAF6F0]/60">
+                  {aiMessages.map(m => (
+                    <div key={m.id} className={`flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                      <div className={`max-w-[85%] p-3 rounded-2xl shadow-sm text-xs leading-relaxed ${m.sender === 'user' ? 'bg-[#6B3E26] text-white rounded-tr-none' : 'bg-white text-[#2B1A10] border border-[#C89656]/30 rounded-tl-none'}`}>
+                        <p className="whitespace-pre-line">{m.text}</p>
+                      </div>
+                    </div>
+                  ))}
+                  {aiTyping && (
+                    <div className="text-[11px] text-[#6B3E26] italic animate-pulse">
+                      Kang Sukar sedang menyusun jawaban...
+                    </div>
+                  )}
+                </div>
+
+                {/* Quick Prompts */}
+                <div className="p-2.5 bg-white border-t border-[#C89656]/20">
+                  <p className="text-[10px] font-bold text-[#6B3E26] mb-1">Topik Cepat:</p>
+                  <div className="flex space-x-1.5 overflow-x-auto no-scrollbar pb-1">
+                    {[
+                      "Katalog Jaket DOMUSA",
+                      "Cara Membedakan Kulit Asli",
+                      "Pilihan Paket Workshop",
+                      "Rute ke Sukaregang Garut"
+                    ].map((topic, i) => (
+                      <button
+                        key={i}
+                        onClick={() => handleSendAi(topic)}
+                        className="px-2.5 py-1 rounded-full bg-[#FAF6F0] hover:bg-[#6B3E26] hover:text-white border border-[#C89656]/40 text-[10px] font-semibold text-[#6B3E26] whitespace-nowrap transition"
+                      >
+                        {topic}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Input Chat */}
+                <div className="p-3 bg-white border-t border-[#C89656]/20 flex space-x-2">
+                  <input
+                    type="text"
+                    value={aiInput}
+                    onChange={(e) => setAiInput(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') handleSendAi(); }}
+                    placeholder="Tanyakan seputar kulit Garut..."
+                    className="flex-1 p-2.5 rounded-xl bg-[#FAF6F0] border border-[#C89656]/40 text-xs focus:outline-none focus:ring-1 focus:ring-[#6B3E26]"
+                  />
+                  <button
+                    onClick={() => handleSendAi()}
+                    className="px-4 py-2 bg-[#6B3E26] hover:bg-[#2B1A10] text-white rounded-xl font-bold text-xs"
+                  >
+                    Kirim
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        );
+      };
+
+      // Toast Notification
+      const renderToast = () => {
+        if (!toastMessage) return null;
+        return (
+          <div className="fixed top-24 right-5 z-50 bg-[#2B1A10] text-[#DFB15B] border border-[#DFB15B] px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold animate-fadeIn flex items-center space-x-2">
+            <Icon name="check-circle" className="w-4 h-4 text-green-400" />
+            <span>{toastMessage}</span>
+          </div>
+        );
+      };
+
+      // =======================================================================
+      // ROUTING RENDERER
+      // =======================================================================
+      const renderCurrentScreen = () => {
+        switch (currentRoute) {
+          case 'landing':
+            return renderLandingPage();
+          case 'login':
+            return renderUserLoginPage();
+          case 'login_admin':
+            return renderAdminLoginPage();
+          case 'admin_dashboard':
+            return renderAdminDashboard();
+          case 'beranda':
+            return renderTabBeranda();
+          case 'sejarah':
+            return renderTabSejarah();
+          case 'peta':
+            return renderTabPetaDanBelanja();
+          case 'workshop':
+            return renderTabWorkshop();
+          case 'tour':
+            return renderTabTourGuide();
+          case 'profil':
+            return renderTabProfil();
+          default:
+            return renderLandingPage();
+        }
+      };
+
+      // =======================================================================
+      // FULL-WIDTH RESPONSIVE MAIN APP LAYOUT (NO MOCKUP FRAME)
+      // =======================================================================
+      return (
+        <div className="min-h-screen w-full bg-[#FAF6F0] text-[#2B1A10] flex flex-col font-sans antialiased relative selection:bg-[#C89656] selection:text-white">
+          {/* Top Navbar */}
+          {renderNavbar()}
+
+          {/* Main View Area */}
+          <main className="flex-1 w-full flex flex-col pb-20 md:pb-8">
+            {renderCurrentScreen()}
+          </main>
+
+          {/* Mobile Bottom Navigation */}
+          {renderBottomNav()}
+
+          {/* Floating AI Chatbot */}
+          {renderAiChatbot()}
+
+          {/* Booking Confirmation Receipt Modal */}
+          {renderBookingModal()}
+
+          {/* Toast Notification */}
+          {renderToast()}
+        </div>
+      );
+    }
+
+    // Error Boundary Pengaman untuk Mencegah Blank Screen
+    class ErrorBoundary extends React.Component {
+      constructor(props) {
+        super(props);
+        this.state = { hasError: false, error: null };
+      }
+      static getDerivedStateFromError(error) {
+        return { hasError: true, error };
+      }
+      componentDidCatch(error, errorInfo) {
+        console.error("Sukaregang App Error:", error, errorInfo);
+      }
+      render() {
+        if (this.state.hasError) {
+          return (
+            <div className="min-h-screen bg-[#FAF6F0] text-[#2B1A10] flex flex-col items-center justify-center p-6 text-center">
+              <BrandLogo size="lg" showText={true} />
+              <div className="mt-4 p-6 rounded-2xl bg-[#FFFDF9] border-2 border-[#C89656] shadow-xl max-w-sm w-full space-y-4">
+                <p className="font-bold text-sm text-[#6B3E26]">Terjadi Gangguan Sementara</p>
+                <p className="text-xs text-gray-600">Silakan klik tombol di bawah untuk menyegarkan aplikasi kembali.</p>
+                <button
+                  onClick={() => { localStorage.clear(); window.location.reload(); }}
+                  className="w-full py-3 rounded-xl bg-[#6B3E26] text-white font-bold text-xs shadow"
+                >
+                  Segarkan Aplikasi Sekarang
+                </button>
+              </div>
+            </div>
+          );
+        }
+        return this.props.children;
+      }
+    }
+
+    // Render React 18
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    );
+  </script>
+</body>
+</html>
