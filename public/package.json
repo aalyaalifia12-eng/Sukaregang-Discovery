@@ -1,0 +1,8 @@
+{
+  "name": "sukaregang-discovery",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node -e \"const fs=require('fs'), path=require('path'); ['dist','build','public','out'].forEach(d => { if(!fs.existsSync(d)) fs.mkdirSync(d, {recursive:true}); fs.readdirSync('.').forEach(f => { if(f !== 'node_modules' && f !== '.git' && !['dist','build','public','out'].includes(f) && fs.statSync(f).isFile()) { fs.copyFileSync(f, path.join(d, f)); } }); }); console.log('Sukaregang Discovery: Build completed successfully across all output directories!');\""
+  }
+}
