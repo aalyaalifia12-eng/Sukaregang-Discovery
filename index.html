@@ -395,7 +395,8 @@
       bankName: 'DANA & QRIS Sukaregang Discovery',
       accountPhone: '+62 821-2646-8980',
       accountHolder: 'Alya (Pengelola Sukaregang Discovery)',
-      extraLocationFee: 50000
+      extraLocationFee: 50000,
+      pickupFee: 25000
     };
 
     const DEFAULT_WORKSHOP_ADMIN = {
@@ -410,24 +411,59 @@
       waNumber: '6282126468980'
     };
 
-    // POP-UP IKLAN BERBASIS FOTO (PRODUK, WORKSHOP, PROMO, TOUR GUIDE) — EDITABLE DI ADMIN
+    // POP-UP IKLAN PROMO BERANDA (MENDUKUNG FOTO/POSTER MAUPUN VIDEO + KLAIM DISKON OTOMATIS) — EDITABLE DI ADMIN
     const DEFAULT_PROMO_AD = {
       enabled: true,
-      badge: 'DISKON AKHIR TAHUN 20%',
-      title: 'Festival Kulit Sukaregang 2026: Promo Workshop, Produk & Tour Guide!',
-      subtitle: 'Abadikan momen belajar menyamak & membuat kerajinan kulit asli bersama maestro Garut serta berburu jaket DOMUSA & sepatu SYAKIRA LEATHER.',
+      mediaType: 'photo',
+      badge: 'PROMO SPESIAL AKHIR TAHUN',
+      title: 'Diskon Akhir Tahun 10% — Paket Tour Guide & Workshop Pengrajin Kulit',
+      subtitle: 'Rasakan pengalaman langsung menjelajahi pabrik penyamakan dan membuat sepatu/jaket kulit sendiri bersama pemandu lokal Sukaregang.',
       heroPhoto: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80',
-      productAdTitle: 'Koleksi Kulit DOMUSA & SYAKIRA',
-      productAdDesc: 'Jaket kulit domba Garut & sepatu pantofel/tutong kulit asli siap dikirim ke seluruh Indonesia.',
-      productPhoto: 'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=600&q=80',
-      workshopAdTitle: 'Kelas Workshop & Seminar UMKM',
-      workshopAdDesc: 'Praktik craft kulit & seminar jualan Shopee/TikTok bersama narasumber berpengalaman.',
-      workshopPhoto: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80',
-      guideAdTitle: 'Pengalaman Bersama Tour Guide',
-      guideAdDesc: 'Didampingi Rifa, Rizal & Alya dari titik penjemputan langsung ke pabrik penyamakan asli.',
-      guidePhoto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
-      ctaText: 'Lihat Paket & Klaim Promo'
+      videoUrl: 'https://youtu.be/EEXRwNz6eiM',
+      discountPercent: 10,
+      promoCode: 'AKHIRTAHUN10',
+      ctaTarget: 'tour'
     };
+
+    function getYoutubeIdFromUrl(url) {
+      if (!url || typeof url !== 'string') return null;
+      const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{6,})/);
+      return m ? m[1] : null;
+    }
+
+    function renderPromoMediaElement(ad, heightClass = 'h-56 sm:h-64') {
+      if (ad?.mediaType === 'video' && ad?.videoUrl) {
+        const ytId = getYoutubeIdFromUrl(ad.videoUrl);
+        if (ytId) {
+          return (
+            <div className={`w-full ${heightClass} bg-black`}>
+              <iframe
+                src={`https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&rel=0`}
+                title={ad.title || 'Video Promo Sukaregang'}
+                className="w-full h-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              ></iframe>
+            </div>
+          );
+        }
+        return (
+          <div className={`w-full ${heightClass} bg-black flex items-center justify-center`}>
+            <video src={ad.videoUrl} controls autoPlay muted playsInline className="w-full h-full object-cover" />
+          </div>
+        );
+      }
+      return (
+        <div className={`w-full ${heightClass} bg-[#2B1A10] relative overflow-hidden`}>
+          <img
+            src={ad?.heroPhoto || DEFAULT_PROMO_AD.heroPhoto}
+            alt={ad?.title || 'Promo Sukaregang Discovery'}
+            onError={e => { e.target.src = DEFAULT_PROMO_AD.heroPhoto; }}
+            className="w-full h-full object-cover"
+          />
+        </div>
+      );
+    }
 
     const INITIAL_PRODUCTS = [
       {
@@ -556,57 +592,67 @@
     const DEFAULT_DESTINATIONS = [
       {
         id: 'dest-01',
-        name: 'Pabrik Jaket Kulit Sukaregang (Lokasi 1)',
-        category: 'Pabrik Jaket',
+        name: 'Pabrik Kulit Jaket Sukaregang (Bisa Bikin Jaket Sendiri di Pabrik)',
+        category: 'Pabrik Kulit Jaket',
         address: 'Kawasan Sentra Industri Kulit Sukaregang, Garut',
         googleMapsUrl: 'https://share.google/RCicroMVSMoVYJGgX',
         coordinates: [-7.2155, 107.9152],
-        description: 'Pusat pembuatan dan perakitan jaket kulit domba dan sapi dengan teknik penjahitan presisi khas pengrajin Sukaregang.',
+        description: 'Kunjungi langsung pabrik jaket kulit domba/sapi & pengunjung bisa membuat atau custom jaket kulitnya sendiri di pabrik bersama pengrajin ahli.',
         image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80'
       },
       {
         id: 'dest-02',
-        name: 'Pabrik Pengolahan & Penyamakan Kulit Sukaregang',
-        category: 'Pengolahan Bahan',
-        address: 'Sentra Penyamakan Kulit Sukaregang, Garut',
+        name: 'Pabrik Kulit Mentah, Bahan & Aksesoris Sukaregang (Bisa Bikin Produk di Pabrik)',
+        category: 'Pabrik Kulit Mentah, Bahan & Aksesoris',
+        address: 'Sentra Penyamakan & Bahan Kulit Sukaregang, Garut',
         googleMapsUrl: 'https://share.google/Fb4vrvYh7U5cz42GG',
         coordinates: [-7.2138, 107.9168],
-        description: 'Tempat proses penyamakan bahan kulit mentah menjadi lembaran kulit berkualitas siap produksi untuk jaket dan sepatu.',
+        description: 'Pabrik kulit mentah, penyamakan lembaran bahan kulit, resleting, gesper & aksesoris kerajinan. Pengunjung dapat memilih bahan dan ikut membuat produknya di pabrik.',
         image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80'
       },
       {
         id: 'dest-03',
-        name: 'Pabrik CV. Surya Wahana Leather Garut',
-        category: 'Pabrik & Pusat Kulit',
+        name: 'Pabrik Kulit Sepatu & CV. Surya Wahana (Bisa Bikin Sepatu di Pabrik)',
+        category: 'Pabrik Kulit Sepatu',
         address: 'Jl. Ahmad Yani No. 300, Sukaregang, Garut',
         googleMapsUrl: 'https://share.google/S1VtJAaSsyFYHVytt',
         coordinates: [-7.2162, 107.9135],
-        description: 'Produsen ternama dengan fasilitas produksi jaket kulit skala besar dan pilihan model kulit terlengkap di Garut.',
+        description: 'Pabrik pembuatan sepatu kulit sapi asli (pantofel, PDH, tutong) beserta perakitan sol — pengunjung bisa mencoba langsung membuat produk sepatunya di pabrik.',
         image: 'https://images.unsplash.com/photo-1521223890158-f9f7c3d5d504?auto=format&fit=crop&w=600&q=80'
       },
       {
         id: 'dest-04',
-        name: 'Pusat Belanja Piazza Firenze Garut',
+        name: 'Pusat Belanja Piazza Firenze Garut (Rute Antar Belanja)',
         category: 'Pusat Belanja & Galeri',
         address: 'Kawasan Wisata Belanja Kulit Sukaregang, Garut',
         googleMapsUrl: 'https://share.google/vnpHQghYBrMhmtpcs',
         coordinates: [-7.2140, 107.9142],
-        description: 'Kawasan belanja modern dengan konsep arsitektur elegan yang menyajikan ragam kerajinan kulit premium karya lokal.',
+        description: 'Kawasan wisata belanja elegan dengan ragam produk kulit premium Garut — setiap Tour Guide siap mengantar pengunjung berbelanja langsung di sini.',
         image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80'
       },
       {
         id: 'dest-05',
-        name: 'Galeri DOMUSA LEATHER & Showroom SYAKIRA LEATHER',
+        name: 'Galeri DOMUSA LEATHER & Showroom SYAKIRA LEATHER (Rute Antar Belanja Resmi)',
         category: 'Mitra Toko Resmi',
         address: 'Jl. Gagak Lumayung, Sentra Kulit Sukaregang, Garut',
         googleMapsUrl: 'https://maps.google.com/?q=Sentra+Kerajinan+Kulit+Sukaregang+Garut',
         coordinates: [-7.2149, 107.9158],
-        description: 'Pusat belanja resmi jaket kulit pria DOMUSA LEATHER serta sepatu kulit pria dan wanita berkualitas dari SYAKIRA LEATHER.',
+        description: 'Pusat belanja resmi jaket kulit DOMUSA LEATHER & sepatu kulit SYAKIRA LEATHER — setiap Tour Guide siap mengantar belanja & mencarikan ukuran terbaik.',
         image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=80'
       }
     ];
 
-    // WORKSHOP & SEMINAR (SEMUA HARGA >= Rp 480.000, SEMINAR UMKM Rp 950.000, ADA NARSUM & TEMPAT/GEDUNG/AULA)
+    // DAFTAR VENUE RESMI WORKSHOP & SEMINAR GARUT (DENGAN LINK GOOGLE MAPS)
+    const WORKSHOP_VENUES = [
+      { name: 'Fave Hotel Cimanuk Garut', note: 'Khusus Seminar UMKM Rp 990.000', mapUrl: 'https://share.google/CCmrw0Bnt1143cOnC' },
+      { name: 'Gedung R.A. Lasminingrat', note: 'Workshop Craft Pemula', mapUrl: 'https://share.google/42YTTFj1JYRXIJFqp' },
+      { name: 'Aula Utama Yayasan Al-Musaddadiyah', note: 'Workshop Menengah', mapUrl: 'https://share.google/5b79mxhxhVpkG6UGZ' },
+      { name: 'Gedung Bale Katresna', note: 'Seminar Narasumber Kulit', mapUrl: 'https://share.google/4Ng3PxwpaCqtpddiE' },
+      { name: 'Gedung Serbaguna Copong', note: 'Workshop Lanjutan', mapUrl: 'https://share.google/XnCr4rc9yOerqbpae' },
+      { name: 'Gedung PGRI Garut Kota', note: 'Seminar Ekspor & Kualitas Kulit', mapUrl: 'https://share.google/TLOR4nll7CmnOmGp8' }
+    ];
+
+    // WORKSHOP & SEMINAR (SEMUA HARGA >= Rp 480.000, SEMINAR UMKM FAVE HOTEL Rp 990.000, LENGKAP DENGAN MAPS VENUE)
     const DEFAULT_WORKSHOPS = [
       {
         id: 'ws-1',
@@ -617,7 +663,8 @@
         scheduleDays: 'Setiap Sabtu & Minggu',
         scheduleHours: '09.00 – 12.00 WIB',
         speaker: 'Kang H. Dadan Ramdani (Pengrajin Senior Sukaregang)',
-        venue: 'Aula Sentra Kerajinan Kulit Sukaregang Lt. 2, Jl. Gagak Lumayung No. 18, Garut',
+        venue: 'Gedung R.A. Lasminingrat, Kab. Garut',
+        venueMapUrl: 'https://share.google/42YTTFj1JYRXIJFqp',
         description: 'Belajar teknik pola dasar, memotong kulit domba Garut, pelubangan manual, serta jahitan tangan pelana (saddle stitch). Bawa pulang hasil karya kulit asli sendiri.',
         timeline: [
           '09.00 - 09.30 WIB: Registrasi peserta & pengenalan alat jahit kulit',
@@ -635,7 +682,8 @@
         scheduleDays: 'Setiap Jumat & Minggu',
         scheduleHours: '13.00 – 16.30 WIB',
         speaker: 'Master Yogi Prasetyo (Ahli Veg-Tan & Saddle Stitch Garut)',
-        venue: 'Gedung Workshop & Galeri Piazza Firenze Sukaregang, Garut',
+        venue: 'Aula Utama Yayasan Al-Musaddadiyah, Garut',
+        venueMapUrl: 'https://share.google/5b79mxhxhVpkG6UGZ',
         description: 'Mempelajari konstruksi saku kartu, teknik beveling pinggir kulit, dan burnishing tepi kulit sapi menggunakan lilin lebah alami khas Garut.',
         timeline: [
           '13.00 - 13.30 WIB: Seleksi lembaran kulit sapi Veg-Tan Grade A',
@@ -653,7 +701,8 @@
         scheduleDays: 'Setiap Rabu & Sabtu',
         scheduleHours: '09.00 – 14.00 WIB',
         speaker: 'H. Ujang Suryaman & Ibu Hj. Ratna (Maestro Sepatu & Jaket Kulit Garut)',
-        venue: 'Gedung Serbaguna Koperasi Kulit Sukaregang (KOPKUL), Jl. Ahmad Yani, Garut',
+        venue: 'Gedung Bale Katresna, Garut',
+        venueMapUrl: 'https://share.google/4Ng3PxwpaCqtpddiE',
         description: 'Seminar langsung bersama narasumber ahli mengenal perbedaan kulit domba, sapi, kerbau, demonstrasi perakitan jaket kulit & teknik pembuatan sepatu kulit Sukaregang.',
         timeline: [
           '09.00 - 10.15 WIB: Seminar Pengenalan Kulit Domba, Sapi & Kerbau + Uji Keaslian',
@@ -667,70 +716,111 @@
         id: 'ws-4',
         title: 'Seminar UMKM Pemasaran Online: Jualan Produk Kulit di Shopee & TikTok',
         category: 'Seminar UMKM Digital',
-        priceNum: 950000,
-        price: 'Rp 950.000 / Peserta',
+        priceNum: 990000,
+        price: 'Rp 990.000 / Peserta',
         scheduleDays: 'Setiap Selasa & Kamis',
         scheduleHours: '13.00 – 16.30 WIB',
         speaker: 'Alya Alifia & Tim Top Seller Digital UMKM Garut',
-        venue: 'Aula Bisnis Digital Gedung Kreatif Sukaregang, Garut',
-        description: 'Pelatihan khusus pelaku UMKM & pemula memasarkan produk kulit di Shopee (optimasi kata kunci, foto, iklan) dan TikTok Shop (konten video & Live Streaming).',
+        venue: 'Fave Hotel Cimanuk Garut',
+        venueMapUrl: 'https://share.google/CCmrw0Bnt1143cOnC',
+        description: 'Pelatihan intensif khusus pelaku UMKM & pemula bertempat di Fave Hotel Cimanuk Garut: optimasi toko Shopee, strategi iklan, serta Live Streaming TikTok Shop produk kulit.',
         timeline: [
           '13.00 - 14.00 WIB: Optimasi Toko Shopee (Riset Kata Kunci, Dekorasi Toko & Shopee Ads)',
           '14.00 - 15.00 WIB: Strategi TikTok Shop & Teknik Live Streaming Produk Kulit',
-          '15.00 - 15.20 WIB: Coffee Break & Diskusi UMKM',
+          '15.00 - 15.20 WIB: Coffee Break Eksklusif Fave Hotel & Networking UMKM',
           '15.20 - 16.15 WIB: Praktik Pembuatan Konten Video Pendek & Program Affiliate',
-          '16.15 - 16.30 WIB: Sesi Tanya Jawab & Modul Digital'
+          '16.15 - 16.30 WIB: Sesi Tanya Jawab & Modul Digital UMKM'
+        ]
+      },
+      {
+        id: 'ws-5',
+        title: 'Workshop Lanjutan: Pembuatan Tas Selempang & Clutch Kulit Pull-Up',
+        category: 'Workshop Craft Lanjutan',
+        priceNum: 750000,
+        price: 'Rp 750.000 / Peserta',
+        scheduleDays: 'Setiap Sabtu',
+        scheduleHours: '09.00 – 15.00 WIB',
+        speaker: 'Kang Hendra Wijaya (Desainer Tas & Aksesoris Kulit Garut)',
+        venue: 'Gedung Serbaguna Copong, Garut',
+        venueMapUrl: 'https://share.google/XnCr4rc9yOerqbpae',
+        description: 'Kelas praktik lengkap membuat tas selempang kulit sapi pull-up lengkap dengan pemasangan resleting YKK, ring D kuningan, dan lapisan suede dalam.',
+        timeline: [
+          '09.00 - 10.30 WIB: Pembacaan pola tas & pemotongan kulit sapi pull-up',
+          '10.30 - 12.00 WIB: Pemasangan aksesoris kuningan, gesper & resleting',
+          '12.00 - 13.00 WIB: Istirahat & makan siang peserta',
+          '13.00 - 14.45 WIB: Perakitan badan tas, penjahitan sisi & finishing balm kulit',
+          '14.45 - 15.00 WIB: Uji kekuatan jahitan & penyerahan E-Sertifikat'
+        ]
+      },
+      {
+        id: 'ws-6',
+        title: 'Seminar Standar Ekspor, Legalitas NIB/OSS & Kontrol Kualitas Kulit WBTB',
+        category: 'Seminar Bisnis & Ekspor',
+        priceNum: 850000,
+        price: 'Rp 850.000 / Peserta',
+        scheduleDays: 'Setiap Kamis & Sabtu',
+        scheduleHours: '09.30 – 14.30 WIB',
+        speaker: 'Tim Dinas Perindustrian & Pengusaha Ekspor Kulit Garut',
+        venue: 'Gedung PGRI Garut Kota, Kab. Garut',
+        venueMapUrl: 'https://share.google/TLOR4nll7CmnOmGp8',
+        description: 'Membahas standar kualitas ekspor kerajinan kulit Sukaregang, sertifikasi bahan ramah lingkungan, pendampingan izin NIB/OSS, dan branding WBTB Jawa Barat 2025.',
+        timeline: [
+          '09.30 - 11.00 WIB: Standar QC Ekspor Jaket, Sepatu & Tas Kulit Asli',
+          '11.00 - 12.15 WIB: Klinik Legalitas Usaha (NIB/OSS, Merek HKI & Pengemasan)',
+          '12.15 - 13.00 WIB: Istirahat & Diskusi Pelaku Industri',
+          '13.00 - 14.30 WIB: Strategi Menembus Buyer Luar Negeri & E-Sertifikat'
         ]
       }
     ];
 
+    // HARGA TOUR GUIDE DINAIKKAN +Rp 50.000 KARENA PENGUNJUNG BISA BIKIN PRODUKNYA SENDIRI DI PABRIK & DIANTAR BELANJA
     const DEFAULT_TOUR_GUIDES = [
       {
         id: 'guide-rifa',
         name: 'Rifa',
         gender: 'Laki-laki (Cowok)',
-        role: 'Pemandu Lapangan & Edukator Kerajinan Kulit',
+        role: 'Pemandu Lapangan Pabrik Kulit Mentah, Bahan & Aksesoris + Antar Belanja',
         phone: '+62 812-2056-9575',
         waNumber: '6281220569575',
         scheduleDays: 'Senin, Selasa, Rabu, Kamis & Sabtu',
         scheduleHours: '08.00 – 16.00 WIB',
-        meetingPoint: 'Gerbang Sentra Kulit Sukaregang (Jl. Gagak Lumayung) / Penjemputan Alamat Tamu',
-        priceSingle: 350000,
-        priceGroup4Plus: 200000,
+        meetingPoint: 'Gerbang Sentra Kulit Sukaregang (Jl. Gagak Lumayung) / Penjemputan (+Rp 25rb)',
+        priceSingle: 400000,
+        priceGroup4Plus: 250000,
         experience: '5 Tahun Pemandu Resmi Sentra Sukaregang',
-        specialty: 'Rute Pabrik Penyamakan, Galeri DOMUSA LEATHER & Showroom SYAKIRA LEATHER',
+        specialty: 'Pabrik Kulit Mentah & Aksesoris, Pabrik Sepatu & Jaket (Bisa Bikin Sendiri) + Antar Belanja',
         image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80'
       },
       {
         id: 'guide-rizal',
         name: 'Rizal',
         gender: 'Laki-laki (Cowok)',
-        role: 'Pemandu Senior Rute Pabrik Jaket & Penyamakan',
+        role: 'Pemandu Senior Pabrik Kulit Jaket & Sepatu + Antar Belanja',
         phone: '+62 851-5059-1968',
         waNumber: '6285150591968',
         scheduleDays: 'Selasa, Jumat, Sabtu & Minggu',
         scheduleHours: '08.30 – 17.00 WIB',
-        meetingPoint: 'Area Parkir Piazza Firenze / Penjemputan Stasiun & Hotel Garut',
-        priceSingle: 350000,
-        priceGroup4Plus: 200000,
+        meetingPoint: 'Area Parkir Piazza Firenze / Penjemputan Stasiun & Hotel Garut (+Rp 25rb)',
+        priceSingle: 400000,
+        priceGroup4Plus: 250000,
         experience: '6 Tahun Berpengalaman di Sentra Sukaregang',
-        specialty: 'Eksplorasi Pabrik Jaket Sukaregang, CV. Surya Wahana & Custom Fitting',
+        specialty: 'Pabrik Jaket, Pabrik Sepatu & Pabrik Kulit Mentah (Bisa Bikin Produk Sendiri) + Antar Belanja',
         image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80'
       },
       {
         id: 'guide-alya',
         name: 'Alya',
         gender: 'Perempuan (Cewek)',
-        role: 'Pemandu Belanja & Kurasi Produk Kulit',
+        role: 'Pemandu Pabrik Kulit & Spesialis Antar Belanja Produk Kulit',
         phone: '+62 821-2646-8980',
         waNumber: '6282126468980',
         scheduleDays: 'Senin, Rabu, Jumat, Sabtu & Minggu',
         scheduleHours: '09.00 – 16.30 WIB',
-        meetingPoint: 'Showroom SYAKIRA LEATHER / Penjemputan Alamat Wilayah Garut Kota',
-        priceSingle: 350000,
-        priceGroup4Plus: 200000,
-        experience: '4 Tahun Spesialis Wisata Belanja Garut',
-        specialty: 'Piazza Firenze, Koleksi Sepatu SYAKIRA LEATHER & Kuliner Garut',
+        meetingPoint: 'Showroom SYAKIRA LEATHER / Penjemputan Alamat Garut Kota (+Rp 25rb)',
+        priceSingle: 400000,
+        priceGroup4Plus: 250000,
+        experience: '4 Tahun Spesialis Wisata Edukasi & Belanja Garut',
+        specialty: 'Antar Belanja DOMUSA & SYAKIRA + Rute Pabrik Kulit Jaket, Sepatu & Bahan Aksesoris',
         image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80'
       }
     ];
@@ -969,8 +1059,8 @@
       const [gDays, setGDays] = useState('Senin – Sabtu');
       const [gHours, setGHours] = useState('08.00 – 16.00 WIB');
       const [gMeeting, setGMeeting] = useState('Gerbang Sentra Kulit Sukaregang');
-      const [gPriceSingle, setGPriceSingle] = useState(350000);
-      const [gPriceGroup, setGPriceGroup] = useState(200000);
+      const [gPriceSingle, setGPriceSingle] = useState(400000);
+      const [gPriceGroup, setGPriceGroup] = useState(250000);
       const [gRole, setGRole] = useState('');
 
       // Workshop Form (Min Rp 480.000)
@@ -982,6 +1072,7 @@
       const [wHours, setWHours] = useState('09.00 – 12.00 WIB');
       const [wSpeaker, setWSpeaker] = useState('');
       const [wVenue, setWVenue] = useState('');
+      const [wVenueMapUrl, setWVenueMapUrl] = useState('');
       const [wDesc, setWDesc] = useState('');
       const [wTimelineText, setWTimelineText] = useState('');
 
@@ -991,6 +1082,7 @@
       const [editHistoryIntro, setEditHistoryIntro] = useState(appContent.historyIntro);
       const [danaAcc, setDanaAcc] = useState(paymentConfig.accountPhone);
       const [extraLocFee, setExtraLocFee] = useState(paymentConfig.extraLocationFee);
+      const [pickupFeeCfg, setPickupFeeCfg] = useState(paymentConfig.pickupFee || 25000);
       const [wsWaName, setWsWaName] = useState(workshopAdmin.name);
       const [wsWaPhone, setWsWaPhone] = useState(workshopAdmin.phone);
       const [umkmWaName, setUmkmWaName] = useState(umkmAdmin.name);
@@ -1007,8 +1099,22 @@
         const file = e.target.files[0];
         if (file) {
           const r = new FileReader();
-          r.onloadend = () => setAdState(prev => ({ ...prev, [field]: r.result }));
+          r.onloadend = () => setAdState(prev => ({ ...prev, mediaType: 'photo', [field]: r.result }));
           r.readAsDataURL(file);
+        }
+      };
+
+      const handleAdVideoUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          if (file.size <= 2.5 * 1024 * 1024) {
+            const r = new FileReader();
+            r.onloadend = () => setAdState(prev => ({ ...prev, mediaType: 'video', videoUrl: r.result }));
+            r.readAsDataURL(file);
+          } else {
+            const objUrl = URL.createObjectURL(file);
+            setAdState(prev => ({ ...prev, mediaType: 'video', videoUrl: objUrl }));
+          }
         }
       };
 
@@ -1023,7 +1129,7 @@
             <div>
               <span className="px-3 py-1 rounded-full bg-[#DFB15B]/20 text-[#DFB15B] text-xs font-bold uppercase mb-2 inline-block">Dashboard Administrator</span>
               <h1 className="font-serif text-2xl sm:text-3xl font-bold">Kontrol Penuh Sukaregang Discovery</h1>
-              <p className="text-xs sm:text-sm text-gray-300">Verifikasi pembayaran, kelola Mitra UMKM (komisi 20%), membership, iklan foto, produk, tour guide & workshop</p>
+              <p className="text-xs sm:text-sm text-gray-300">Verifikasi pembayaran, kelola Mitra UMKM (komisi 20%), membership, Pop-Up iklan foto/video, produk, tour guide & workshop</p>
             </div>
             <div className="flex items-center space-x-3">
               <button onClick={() => onNavigate('beranda')} className="px-4 py-2 rounded-xl bg-[#C89656] text-white font-bold text-xs shadow">Lihat Beranda</button>
@@ -1035,7 +1141,7 @@
             {[
               { id: 'orders', label: 'Persetujuan Transaksi & Member', count: pendingCount, icon: 'bell' },
               { id: 'umkm', label: 'Pendaftaran Mitra UMKM & Monetisasi', count: umkmSubmissions.filter(u => u.status === 'Menunggu Verifikasi').length, icon: 'store' },
-              { id: 'promo', label: 'Edit Iklan Pop-up (Foto)', icon: 'tag' },
+              { id: 'promo', label: 'Kelola Pop-Up Iklan', icon: 'tag' },
               { id: 'products', label: 'Produk Toko', count: products.length, icon: 'shopping-bag' },
               { id: 'guides', label: 'Tour Guide', count: guides.length, icon: 'compass' },
               { id: 'workshops', label: 'Workshop & Narsum', count: workshops.length, icon: 'hammer' },
@@ -1182,54 +1288,168 @@
             </div>
           )}
 
-          {/* TAB 3: EDIT IKLAN POP-UP BERBASIS FOTO */}
+          {/* TAB 3: KELOLA POP-UP IKLAN (FOTO / VIDEO + LIVE PREVIEW) */}
           {adminTab === 'promo' && (
-            <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-4 max-w-4xl">
-              <h2 className="font-serif text-xl font-bold text-[#2B1A10]">Edit Pop-up Iklan Kreatif Berbasis Foto</h2>
-              <form
-                onSubmit={e => { e.preventDefault(); onSavePromoAd(adState); }}
-                className="space-y-4 text-xs"
-              >
-                <label className="flex items-center space-x-2 font-bold text-[#6B3E26]">
-                  <input type="checkbox" checked={adState.enabled} onChange={e => setAdState({ ...adState, enabled: e.target.checked })} />
-                  <span>Aktifkan Pop-up Iklan saat Beranda Dibuka</span>
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+              {/* FORM EDITOR POP-UP IKLAN */}
+              <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-4">
+                <div className="flex items-center justify-between border-b pb-3">
+                  <h2 className="font-serif text-xl font-bold text-[#2B1A10]">Kelola Pop-Up Iklan Beranda</h2>
+                  <button
+                    type="button"
+                    onClick={() => setAdState({ ...adState, enabled: !adState.enabled })}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition border ${adState.enabled ? 'bg-green-700 text-white border-green-800' : 'bg-gray-200 text-gray-600 border-gray-300'}`}
+                  >
+                    {adState.enabled ? 'STATUS: ON (AKTIF)' : 'STATUS: OFF (NONAKTIF)'}
+                  </button>
+                </div>
+
+                <form
+                  onSubmit={e => {
+                    e.preventDefault();
+                    onSavePromoAd({
+                      ...adState,
+                      discountPercent: Math.min(90, Math.max(1, Number(adState.discountPercent) || 10)),
+                      promoCode: (adState.promoCode || 'AKHIRTAHUN10').trim().toUpperCase()
+                    });
+                  }}
+                  className="space-y-4 text-xs"
+                >
+                  {/* Toggle Switch ON/OFF */}
+                  <label className="flex items-center justify-between p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/40 cursor-pointer">
+                    <span className="font-bold text-[#2B1A10]">Tampilkan Pop-Up Iklan di Beranda</span>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(adState.enabled)}
+                      onChange={e => setAdState({ ...adState, enabled: e.target.checked })}
+                      className="w-4 h-4 accent-[#6B3E26]"
+                    />
+                  </label>
+
+                  {/* Tipe Media Iklan: Mode Foto / Poster vs Mode Video */}
+                  <div className="space-y-2">
+                    <label className="block font-bold text-[#6B3E26]">Tipe Media Iklan</label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setAdState({ ...adState, mediaType: 'photo' })}
+                        className={`py-2.5 px-3 rounded-xl font-bold border-2 transition ${adState.mediaType !== 'video' ? 'bg-[#6B3E26] text-white border-[#6B3E26]' : 'bg-[#FAF6F0] text-[#6B3E26] border-[#C89656]/40'}`}
+                      >
+                        Mode Foto / Poster
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setAdState({ ...adState, mediaType: 'video' })}
+                        className={`py-2.5 px-3 rounded-xl font-bold border-2 transition ${adState.mediaType === 'video' ? 'bg-[#6B3E26] text-white border-[#6B3E26]' : 'bg-[#FAF6F0] text-[#6B3E26] border-[#C89656]/40'}`}
+                      >
+                        Mode Video (Lokal / YouTube)
+                      </button>
+                    </div>
+                  </div>
+
+                  {adState.mediaType !== 'video' ? (
+                    <div className="p-3.5 rounded-xl bg-[#FAF6F0] border border-[#C89656]/40 space-y-2.5">
+                      <label className="block font-bold text-[#2B1A10]">Unggah Foto / Poster dari Perangkat</label>
+                      <input type="file" accept="image/*" onChange={e => handleAdPhotoUpload('heroPhoto', e)} className="w-full text-xs" />
+                      <label className="block font-bold text-[#6B3E26]">Atau Masukkan URL Gambar / Poster</label>
+                      <input
+                        type="url"
+                        placeholder="https://..."
+                        value={adState.heroPhoto?.startsWith('data:') ? '' : (adState.heroPhoto || '')}
+                        onChange={e => setAdState({ ...adState, mediaType: 'photo', heroPhoto: e.target.value })}
+                        className="w-full p-2.5 rounded-xl bg-white border"
+                      />
+                    </div>
+                  ) : (
+                    <div className="p-3.5 rounded-xl bg-[#FAF6F0] border border-[#C89656]/40 space-y-2.5">
+                      <label className="block font-bold text-[#2B1A10]">Unggah File Video Lokal (MP4/WebM)</label>
+                      <input type="file" accept="video/*" onChange={handleAdVideoUpload} className="w-full text-xs" />
+                      <label className="block font-bold text-[#6B3E26]">Atau Masukkan URL Video YouTube / MP4</label>
+                      <input
+                        type="url"
+                        placeholder="https://youtu.be/... atau https://.../promo.mp4"
+                        value={adState.videoUrl?.startsWith('data:') || adState.videoUrl?.startsWith('blob:') ? '' : (adState.videoUrl || '')}
+                        onChange={e => setAdState({ ...adState, mediaType: 'video', videoUrl: e.target.value })}
+                        className="w-full p-2.5 rounded-xl bg-white border"
+                      />
+                    </div>
+                  )}
+
+                  {/* Form Edit Teks & Diskon */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-bold mb-1">Badge Promo</label>
+                      <input type="text" required value={adState.badge || ''} onChange={e => setAdState({ ...adState, badge: e.target.value })} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                    </div>
+                    <div>
+                      <label className="block font-bold mb-1">Arahkan CTA ke Halaman</label>
+                      <select value={adState.ctaTarget || 'tour'} onChange={e => setAdState({ ...adState, ctaTarget: e.target.value })} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border font-bold">
+                        <option value="tour">Halaman Tour Guide</option>
+                        <option value="workshop">Halaman Workshop</option>
+                      </select>
+                    </div>
+                  </div>
+
                   <div>
-                    <label className="block font-bold mb-1">Badge Promo</label>
-                    <input type="text" value={adState.badge} onChange={e => setAdState({ ...adState, badge: e.target.value })} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                    <label className="block font-bold mb-1">Judul Iklan Promo</label>
+                    <input type="text" required value={adState.title || ''} onChange={e => setAdState({ ...adState, title: e.target.value })} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" />
                   </div>
+
                   <div>
-                    <label className="block font-bold mb-1">Judul Utama Pop-up</label>
-                    <input type="text" value={adState.title} onChange={e => setAdState({ ...adState, title: e.target.value })} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                    <label className="block font-bold mb-1">Deskripsi Singkat Promo</label>
+                    <textarea rows="2" required value={adState.subtitle || ''} onChange={e => setAdState({ ...adState, subtitle: e.target.value })} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-bold mb-1">Persentase Diskon (%)</label>
+                      <input type="number" min="1" max="90" required value={adState.discountPercent ?? 10} onChange={e => setAdState({ ...adState, discountPercent: Number(e.target.value) })} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border font-bold" />
+                    </div>
+                    <div>
+                      <label className="block font-bold mb-1">Kode Promo Otomatis</label>
+                      <input type="text" required value={adState.promoCode || 'AKHIRTAHUN10'} onChange={e => setAdState({ ...adState, promoCode: e.target.value.toUpperCase() })} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border font-mono font-bold uppercase" />
+                    </div>
+                  </div>
+
+                  <button type="submit" className="w-full py-3.5 bg-[#6B3E26] hover:bg-[#2B1A10] text-white rounded-xl font-bold text-sm shadow-lg transition">
+                    Simpan & Terapkan ke Beranda
+                  </button>
+                </form>
+              </div>
+
+              {/* LIVE PREVIEW POP-UP IKLAN */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#6B3E26]">Live Preview Pop-Up Beranda</span>
+                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-100 text-[#6B3E26] font-bold">
+                    {adState.mediaType === 'video' ? 'Preview Video Aktif' : 'Preview Foto / Poster'}
+                  </span>
+                </div>
+                <div className="bg-[#FFFDF9] rounded-3xl overflow-hidden border-2 border-[#C89656] shadow-2xl ring-2 ring-[#6B3E26]">
+                  <div className="relative">
+                    {renderPromoMediaElement(adState, 'h-52')}
+                    <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#2B1A10]/80 text-white text-xs font-bold flex items-center justify-center border border-[#C89656]">✕</div>
+                  </div>
+                  <div className="p-5 space-y-3 border-t-2 border-dashed border-[#C89656]">
+                    <span className="inline-block px-3 py-1 rounded-full bg-[#DFB15B] text-[#2B1A10] text-[10px] font-black uppercase tracking-wider">
+                      {adState.badge || 'PROMO SPESIAL AKHIR TAHUN'}
+                    </span>
+                    <h3 className="font-serif text-lg font-bold text-[#2B1A10] leading-snug">{adState.title}</h3>
+                    <p className="text-xs text-gray-600 leading-relaxed">{adState.subtitle}</p>
+                    <div className="text-[11px] font-bold text-[#6B3E26] bg-[#FAF6F0] px-3 py-2 rounded-xl border border-[#C89656]/40">
+                      Kode Promo: <span className="font-mono text-green-800">{adState.promoCode || 'AKHIRTAHUN10'}</span> (Potongan {adState.discountPercent || 10}%)
+                    </div>
+                    <div className="flex gap-2.5 pt-1">
+                      <button type="button" className="flex-1 py-2.5 rounded-xl bg-[#6B3E26] text-white font-bold text-xs shadow">
+                        Klaim Diskon {adState.discountPercent || 10}% Sekarang
+                      </button>
+                      <button type="button" className="px-4 py-2.5 rounded-xl bg-[#FAF6F0] border border-[#C89656]/40 text-gray-700 font-bold text-xs">
+                        Nanti Saja
+                      </button>
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <label className="block font-bold mb-1">Unggah Foto Banner Utama Iklan</label>
-                  <input type="file" accept="image/*" onChange={e => handleAdPhotoUpload('heroPhoto', e)} className="text-xs" />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-3 bg-[#FAF6F0] rounded-xl space-y-2 border">
-                    <img src={adState.productPhoto} className="w-full h-24 object-cover rounded-lg" />
-                    <label className="block font-bold">Foto Iklan Produk</label>
-                    <input type="file" accept="image/*" onChange={e => handleAdPhotoUpload('productPhoto', e)} className="w-full text-[10px]" />
-                    <input type="text" value={adState.productAdTitle} onChange={e => setAdState({ ...adState, productAdTitle: e.target.value })} className="w-full p-1.5 rounded border" />
-                  </div>
-                  <div className="p-3 bg-[#FAF6F0] rounded-xl space-y-2 border">
-                    <img src={adState.workshopPhoto} className="w-full h-24 object-cover rounded-lg" />
-                    <label className="block font-bold">Foto Iklan Workshop</label>
-                    <input type="file" accept="image/*" onChange={e => handleAdPhotoUpload('workshopPhoto', e)} className="w-full text-[10px]" />
-                    <input type="text" value={adState.workshopAdTitle} onChange={e => setAdState({ ...adState, workshopAdTitle: e.target.value })} className="w-full p-1.5 rounded border" />
-                  </div>
-                  <div className="p-3 bg-[#FAF6F0] rounded-xl space-y-2 border">
-                    <img src={adState.guidePhoto} className="w-full h-24 object-cover rounded-lg" />
-                    <label className="block font-bold">Foto Iklan Tour Guide</label>
-                    <input type="file" accept="image/*" onChange={e => handleAdPhotoUpload('guidePhoto', e)} className="w-full text-[10px]" />
-                    <input type="text" value={adState.guideAdTitle} onChange={e => setAdState({ ...adState, guideAdTitle: e.target.value })} className="w-full p-1.5 rounded border" />
-                  </div>
-                </div>
-                <button type="submit" className="px-6 py-3 bg-[#6B3E26] text-white rounded-xl font-bold">Simpan Perubahan Iklan</button>
-              </form>
+              </div>
             </div>
           )}
 
@@ -1310,8 +1530,8 @@
                       id: editingGuideId || `guide-${Date.now()}`,
                       name: gName, gender: gGender, phone: gPhone, waNumber: cleanWa,
                       scheduleDays: gDays, scheduleHours: gHours, meetingPoint: gMeeting,
-                      priceSingle: Number(gPriceSingle) || 350000, priceGroup4Plus: Number(gPriceGroup) || 200000,
-                      role: gRole || 'Pemandu Lokal Sukaregang', experience: 'Pemandu Bersertifikat', specialty: 'Sentra Kulit Sukaregang',
+                      priceSingle: Number(gPriceSingle) || 400000, priceGroup4Plus: Number(gPriceGroup) || 250000,
+                      role: gRole || 'Pemandu Pabrik Kulit & Antar Belanja Sukaregang', experience: 'Pemandu Bersertifikat', specialty: 'Pabrik Kulit Mentah/Sepatu/Jaket (Bisa Bikin Sendiri) + Antar Belanja',
                       image: gGender.includes('Perempuan') ? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80' : 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80'
                     };
                     if (editingGuideId) onSaveGuides(guides.map(g => g.id === editingGuideId ? obj : g));
@@ -1343,7 +1563,7 @@
             </div>
           )}
 
-          {/* TAB 6: WORKSHOP & SEMINAR (MINIMAL RP 480.000, NARSUM & GEDUNG/AULA) */}
+          {/* TAB 6: WORKSHOP & SEMINAR (MINIMAL RP 480.000, NARSUM, GEDUNG/AULA & GOOGLE MAPS) */}
           {adminTab === 'workshops' && (
             <div className="space-y-6">
               <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-4">
@@ -1355,12 +1575,12 @@
                     const obj = {
                       id: editingWsId || `ws-${Date.now()}`, title: wTitle, category: wCategory,
                       priceNum: pNum, price: `${formatRupiah(pNum)} / Peserta`,
-                      scheduleDays: wDays, scheduleHours: wHours, speaker: wSpeaker, venue: wVenue, description: wDesc,
+                      scheduleDays: wDays, scheduleHours: wHours, speaker: wSpeaker, venue: wVenue, venueMapUrl: wVenueMapUrl || 'https://maps.google.com/?q=Garut', description: wDesc,
                       timeline: wTimelineText.split('\n').map(s => s.trim()).filter(Boolean)
                     };
                     if (editingWsId) onSaveWorkshops(workshops.map(w => w.id === editingWsId ? obj : w));
                     else onSaveWorkshops([...workshops, obj]);
-                    setEditingWsId(null); setWTitle(''); setWSpeaker(''); setWVenue(''); setWDesc(''); setWTimelineText('');
+                    setEditingWsId(null); setWTitle(''); setWSpeaker(''); setWVenue(''); setWVenueMapUrl(''); setWDesc(''); setWTimelineText('');
                   }}
                   className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"
                 >
@@ -1368,6 +1588,7 @@
                   <input type="number" min="480000" required placeholder="Harga (Min Rp 480.000)" value={wPriceNum} onChange={e => setWPriceNum(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
                   <input type="text" required placeholder="Nama Narasumber" value={wSpeaker} onChange={e => setWSpeaker(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
                   <input type="text" required placeholder="Tempat / Gedung / Aula" value={wVenue} onChange={e => setWVenue(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <input type="url" placeholder="Link Google Maps Lokasi (https://share.google/...)" value={wVenueMapUrl} onChange={e => setWVenueMapUrl(e.target.value)} className="sm:col-span-2 p-2.5 rounded-xl bg-[#FAF6F0] border" />
                   <input type="text" placeholder="Hari Jadwal" value={wDays} onChange={e => setWDays(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
                   <input type="text" placeholder="Jam Kegiatan" value={wHours} onChange={e => setWHours(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
                   <textarea rows="2" placeholder="Deskripsi" value={wDesc} onChange={e => setWDesc(e.target.value)} className="sm:col-span-2 p-2.5 rounded-xl bg-[#FAF6F0] border" />
@@ -1378,7 +1599,7 @@
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {workshops.map(w => (
                   <div key={w.id} className="p-4 bg-[#FFFDF9] rounded-xl border text-xs space-y-1">
-                    <div className="flex justify-between font-bold"><span>{w.title}</span><button onClick={() => { setEditingWsId(w.id); setWTitle(w.title); setWPriceNum(w.priceNum); setWSpeaker(w.speaker); setWVenue(w.venue); setWDays(w.scheduleDays); setWHours(w.scheduleHours); setWDesc(w.description); setWTimelineText((w.timeline || []).join('\n')); }} className="text-blue-700">Edit</button></div>
+                    <div className="flex justify-between font-bold"><span>{w.title}</span><button onClick={() => { setEditingWsId(w.id); setWTitle(w.title); setWPriceNum(w.priceNum); setWSpeaker(w.speaker); setWVenue(w.venue); setWVenueMapUrl(w.venueMapUrl || ''); setWDays(w.scheduleDays); setWHours(w.scheduleHours); setWDesc(w.description); setWTimelineText((w.timeline || []).join('\n')); }} className="text-blue-700">Edit</button></div>
                     <div className="font-black text-[#6B3E26]">{w.price}</div>
                     <div>Narasumber: {w.speaker}</div>
                     <div>Tempat: {w.venue}</div>
@@ -1396,7 +1617,7 @@
                 onSubmit={e => {
                   e.preventDefault();
                   onSaveContent({ ...appContent, heroTitle: editHeroTitle, heroSubtitle: editHeroSubtitle, historyIntro: editHistoryIntro });
-                  onSavePaymentConfig({ ...paymentConfig, accountPhone: danaAcc, extraLocationFee: Number(extraLocFee) || 50000 });
+                  onSavePaymentConfig({ ...paymentConfig, accountPhone: danaAcc, extraLocationFee: Number(extraLocFee) || 50000, pickupFee: Number(pickupFeeCfg) || 25000 });
                   onSaveWorkshopAdmin({ name: wsWaName, phone: wsWaPhone, waNumber: wsWaPhone.replace(/[^0-9]/g, '').replace(/^0/, '62') });
                   onSaveUmkmAdmin({ name: umkmWaName, phone: umkmWaPhone, waNumber: umkmWaPhone.replace(/[^0-9]/g, '').replace(/^0/, '62') });
                   if (newPin.trim().length >= 4) onSaveAdminPin(newPin.trim());
@@ -1405,7 +1626,10 @@
               >
                 <div><label className="block font-bold mb-1">Judul Hero</label><input type="text" value={editHeroTitle} onChange={e => setEditHeroTitle(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
                 <div><label className="block font-bold mb-1">Nomor DANA / QRIS Resmi</label><input type="text" value={danaAcc} onChange={e => setDanaAcc(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
-                <div><label className="block font-bold mb-1">Biaya Tambahan per Titik Peta (&gt; 2 Lokasi)</label><input type="number" value={extraLocFee} onChange={e => setExtraLocFee(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div><label className="block font-bold mb-1">Biaya Tambahan per Titik Peta (&gt; 2 Lokasi)</label><input type="number" value={extraLocFee} onChange={e => setExtraLocFee(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
+                  <div><label className="block font-bold mb-1">Ongkos Jemput Tour Guide (Rp)</label><input type="number" value={pickupFeeCfg} onChange={e => setPickupFeeCfg(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div><label className="block font-bold mb-1">Admin WA Workshop</label><input type="text" value={wsWaPhone} onChange={e => setWsWaPhone(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
                   <div><label className="block font-bold mb-1">Admin WA Mitra UMKM</label><input type="text" value={umkmWaPhone} onChange={e => setUmkmWaPhone(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
@@ -1446,9 +1670,9 @@
                 <Icon name="globe" className="w-4 h-4 text-[#DFB15B]" />
                 <span>{lang === 'id' ? 'Bahasa: ID 🇮🇩' : 'Language: EN 🇬🇧'}</span>
               </button>
-              <button onClick={onOpenPromoModal} className="px-4 py-2.5 rounded-xl bg-[#DFB15B] text-[#2B1A10] font-bold text-xs shadow-md flex items-center space-x-1.5">
+              <button onClick={onOpenPromoModal} className="px-4 py-2.5 rounded-xl bg-[#DFB15B] hover:bg-[#C89656] hover:text-white text-[#2B1A10] font-bold text-xs shadow-md flex items-center space-x-1.5 transition">
                 <Icon name="tag" className="w-4 h-4" />
-                <span>{promoAd.badge}</span>
+                <span>Lihat Promo Akhir Tahun ({promoAd.discountPercent || 10}%)</span>
               </button>
             </div>
           </div>
@@ -1789,25 +2013,35 @@
       );
     }
 
-    // MENU 4: WORKSHOP & SEMINAR (HARGA >= 480K, NARSUM, GEDUNG/AULA, & DISKON MEMBERSHIP)
-    function TabWorkshop({ currentUser, workshops, workshopAdmin, paymentConfig, activeMemberPackage, onOpenMembershipModal, onBookWorkshop, lang }) {
+    // MENU 4: WORKSHOP & SEMINAR (HARGA >= 480K, NARSUM, GEDUNG/AULA, DISKON MEMBERSHIP & KODE PROMO)
+    function TabWorkshop({ currentUser, workshops, workshopAdmin, paymentConfig, activeMemberPackage, promoAd, claimedPromo, onClaimPromo, onOpenMembershipModal, onBookWorkshop, lang }) {
       const [selectedWorkshop, setSelectedWorkshop] = useState(workshops[0]);
       const [wsName, setWsName] = useState(currentUser.name);
       const [wsPhone, setWsPhone] = useState('');
       const [wsDate, setWsDate] = useState('2026-12-12');
       const [wsPax, setWsPax] = useState(1);
+      const [promoInput, setPromoInput] = useState(claimedPromo?.code || '');
       const [paymentMethod, setPaymentMethod] = useState('QRIS');
       const [paymentRef, setPaymentRef] = useState('');
       const [paymentConfirmed, setPaymentConfirmed] = useState(false);
 
+      useEffect(() => {
+        if (claimedPromo?.code) setPromoInput(claimedPromo.code);
+      }, [claimedPromo]);
+
+      const expectedCode = (promoAd?.promoCode || 'AKHIRTAHUN10').trim().toUpperCase();
+      const promoActive = promoInput.trim().toUpperCase() === expectedCode && Boolean(expectedCode);
+      const promoPct = promoActive ? (Number(promoAd?.discountPercent) || 10) : 0;
+
       const basePrice = Math.max(480000, selectedWorkshop.priceNum || 480000);
       const subtotal = basePrice * wsPax;
-      let discount = 0;
+      let memberDiscount = 0;
       if (activeMemberPackage) {
-        if (activeMemberPackage.discountPercent > 0) discount = Math.round(subtotal * (activeMemberPackage.discountPercent / 100));
-        else if (activeMemberPackage.voucherNominal > 0) discount = activeMemberPackage.voucherNominal;
+        if (activeMemberPackage.discountPercent > 0) memberDiscount = Math.round(subtotal * (activeMemberPackage.discountPercent / 100));
+        else if (activeMemberPackage.voucherNominal > 0) memberDiscount = activeMemberPackage.voucherNominal;
       }
-      const finalTotal = Math.max(0, subtotal - discount);
+      const promoDiscount = promoActive ? Math.round(subtotal * (promoPct / 100)) : 0;
+      const finalTotal = Math.max(0, subtotal - memberDiscount - promoDiscount);
 
       const handleSubmit = (e) => {
         e.preventDefault();
@@ -1823,7 +2057,9 @@
           workshopTitle: selectedWorkshop.title,
           speaker: selectedWorkshop.speaker,
           venue: selectedWorkshop.venue,
+          venueMapUrl: selectedWorkshop.venueMapUrl || '',
           scheduleInfo: `${selectedWorkshop.scheduleDays} (${selectedWorkshop.scheduleHours})`,
+          promoInfo: promoActive ? `${expectedCode} (-${promoPct}% / -${formatRupiah(promoDiscount)})` : '-',
           paymentMethod,
           paymentRef: paymentRef.trim(),
           totalPrice: formatRupiah(finalTotal)
@@ -1834,7 +2070,26 @@
         <div className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 animate-fadeIn">
           <div className="text-center max-w-3xl mx-auto space-y-2">
             <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#2B1A10]">{TRANSLATIONS[lang].ws_heading}</h1>
-            <p className="text-xs sm:text-sm text-gray-600">Lengkap dengan nama narasumber, gedung/aula pelaksanaan, timeline jam & pembayaran langsung QRIS/DANA ({paymentConfig.accountPhone}).</p>
+            <p className="text-xs sm:text-sm text-gray-600">Lengkap dengan nama narasumber, lokasi gedung/hotel resmi + Google Maps, timeline jam & pembayaran langsung QRIS/DANA ({paymentConfig.accountPhone}).</p>
+          </div>
+
+          {/* Direktori Lokasi Resmi Gedung & Hotel Workshop Garut */}
+          <div className="bg-[#FFFDF9] rounded-3xl p-5 border-stitched shadow-leather space-y-3">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <h2 className="font-serif text-base font-bold text-[#2B1A10]">6 Lokasi Resmi Pelaksanaan Workshop & Seminar Garut</h2>
+              <span className="text-[11px] font-bold text-[#6B3E26] bg-amber-100 px-3 py-1 rounded-full">Klik Maps untuk Petunjuk Arah</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+              {WORKSHOP_VENUES.map((v, i) => (
+                <a key={i} href={v.mapUrl} target="_blank" rel="noopener noreferrer" className="p-3 rounded-xl bg-[#FAF6F0] hover:bg-amber-50 border border-[#C89656]/40 flex items-center justify-between transition">
+                  <div>
+                    <div className="font-bold text-[#2B1A10]">{v.name}</div>
+                    <div className="text-[10px] text-[#6B3E26]">{v.note}</div>
+                  </div>
+                  <span className="px-2 py-1 rounded-lg bg-[#6B3E26] text-white text-[10px] font-bold whitespace-nowrap ml-2">Maps ↗</span>
+                </a>
+              ))}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1845,9 +2100,16 @@
                   <span className="font-bold text-[#6B3E26] bg-amber-100 px-2.5 py-1 rounded-full">{ws.scheduleDays} • {ws.scheduleHours}</span>
                 </div>
                 <h3 className="font-serif text-lg font-bold text-[#2B1A10]">{ws.title}</h3>
-                <div className="text-xs space-y-1 bg-[#FAF6F0] p-3 rounded-xl border border-[#C89656]/30">
+                <div className="text-xs space-y-1.5 bg-[#FAF6F0] p-3 rounded-xl border border-[#C89656]/30">
                   <div><strong>Narasumber:</strong> {ws.speaker}</div>
-                  <div><strong>Tempat / Gedung / Aula:</strong> {ws.venue}</div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span><strong>Tempat / Gedung / Aula:</strong> {ws.venue}</span>
+                    {ws.venueMapUrl && (
+                      <a href={ws.venueMapUrl} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} className="px-2.5 py-1 rounded-lg bg-green-700 hover:bg-green-800 text-white text-[10px] font-bold">
+                        Buka Google Maps ↗
+                      </a>
+                    )}
+                  </div>
                 </div>
                 <p className="text-xs text-gray-600">{ws.description}</p>
                 <div className="text-[11px] space-y-1 text-gray-700 border-t pt-2">
@@ -1878,11 +2140,32 @@
                 </select>
               </div>
 
+              <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-[#C89656]/50 space-y-2">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <label className="font-bold text-[#6B3E26]">Kode Promo Diskon ({promoAd?.discountPercent || 10}%):</label>
+                  {promoActive ? (
+                    <span className="text-[11px] font-bold text-green-700 bg-green-100 px-2.5 py-0.5 rounded-full">Kode {expectedCode} Aktif (-{promoPct}%) ✓</span>
+                  ) : (
+                    <button type="button" onClick={() => { setPromoInput(expectedCode); if (onClaimPromo) onClaimPromo(); }} className="text-[11px] font-bold text-[#6B3E26] underline">
+                      Pakai Kode {expectedCode}
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="text"
+                  value={promoInput}
+                  onChange={e => setPromoInput(e.target.value.toUpperCase())}
+                  placeholder={`Masukkan kode promo (contoh: ${expectedCode})`}
+                  className="w-full p-2.5 rounded-xl bg-white border font-mono font-bold uppercase"
+                />
+              </div>
+
               <div className="p-4 rounded-2xl bg-[#FAF6F0] border space-y-3">
                 <div className="flex justify-between items-center font-bold text-sm">
                   <span>Total Tagihan ({wsPax} Org):</span>
                   <div className="text-right">
-                    {discount > 0 && <span className="text-[10px] text-green-700 block">Potongan Member: -{formatRupiah(discount)}</span>}
+                    {memberDiscount > 0 && <span className="text-[10px] text-green-700 block">Potongan Member: -{formatRupiah(memberDiscount)}</span>}
+                    {promoDiscount > 0 && <span className="text-[10px] text-green-700 block">Diskon Promo {expectedCode} ({promoPct}%): -{formatRupiah(promoDiscount)}</span>}
                     <span className="text-lg font-black text-[#6B3E26]">{formatRupiah(finalTotal)}</span>
                   </div>
                 </div>
@@ -1900,8 +2183,8 @@
       );
     }
 
-    // MENU 5: TOUR GUIDE (WAJIB PILIH HARI, TIKUM + ALAMAT JEMPUT, PETA MINIMAL 2 TITIK — LEBIH DARI 2 ADA BIAYA TAMBAHAN)
-    function TabTourGuide({ currentUser, guides, destinations, paymentConfig, onBookTourGuide, lang }) {
+    // MENU 5: TOUR GUIDE (WAJIB PILIH HARI, TIKUM + ALAMAT JEMPUT, PETA MINIMAL 2 TITIK — LEBIH DARI 2 ADA BIAYA TAMBAHAN + DISKON PROMO)
+    function TabTourGuide({ currentUser, guides, destinations, paymentConfig, promoAd, claimedPromo, onClaimPromo, onBookTourGuide, lang }) {
       const [selectedGuide, setSelectedGuide] = useState(guides[0]);
       const [tgName, setTgName] = useState(currentUser.name);
       const [tgPhone, setTgPhone] = useState('');
@@ -1911,19 +2194,32 @@
       const [tgPax, setTgPax] = useState(1);
       const [pickupType, setPickupType] = useState('Titik Kumpul (Tikum) Sentra Kulit Sukaregang');
       const [pickupAddress, setPickupAddress] = useState('');
+      const [promoInput, setPromoInput] = useState(claimedPromo?.code || '');
       const [selectedDestNames, setSelectedDestNames] = useState([
-        destinations[0]?.name || 'Pabrik Jaket Kulit Sukaregang (Lokasi 1)',
-        destinations[4]?.name || 'Galeri DOMUSA LEATHER & Showroom SYAKIRA LEATHER'
+        destinations[0]?.name || 'Pabrik Kulit Jaket Sukaregang (Bisa Bikin Jaket Sendiri di Pabrik)',
+        destinations[1]?.name || 'Pabrik Kulit Mentah, Bahan & Aksesoris Sukaregang (Bisa Bikin Produk di Pabrik)'
       ]);
       const [paymentMethod, setPaymentMethod] = useState('QRIS');
       const [paymentRef, setPaymentRef] = useState('');
       const [paymentConfirmed, setPaymentConfirmed] = useState(false);
 
-      const ratePerPerson = tgPax >= 4 ? (selectedGuide.priceGroup4Plus || 200000) : (selectedGuide.priceSingle || 350000);
+      useEffect(() => {
+        if (claimedPromo?.code) setPromoInput(claimedPromo.code);
+      }, [claimedPromo]);
+
+      const expectedCode = (promoAd?.promoCode || 'AKHIRTAHUN10').trim().toUpperCase();
+      const promoActive = promoInput.trim().toUpperCase() === expectedCode && Boolean(expectedCode);
+      const promoPct = promoActive ? (Number(promoAd?.discountPercent) || 10) : 0;
+
+      const ratePerPerson = tgPax >= 4 ? (selectedGuide.priceGroup4Plus || 250000) : (selectedGuide.priceSingle || 400000);
       const guideCost = ratePerPerson * tgPax;
       const extraPointsCount = Math.max(0, selectedDestNames.length - 2);
       const extraPointsFee = extraPointsCount * (paymentConfig.extraLocationFee || 50000);
-      const finalTotal = guideCost + extraPointsFee;
+      const isPickupRequested = pickupType.includes('Dijemput');
+      const pickupFee = isPickupRequested ? (paymentConfig.pickupFee || 25000) : 0;
+      const subtotalBeforePromo = guideCost + extraPointsFee + pickupFee;
+      const promoDiscount = promoActive ? Math.round(subtotalBeforePromo * (promoPct / 100)) : 0;
+      const finalTotal = Math.max(0, subtotalBeforePromo - promoDiscount);
 
       const toggleDest = (name) => {
         setSelectedDestNames(prev => prev.includes(name) ? prev.filter(n => n !== name) : [...prev, name]);
@@ -1935,7 +2231,7 @@
           alert('Mohon pilih MINIMAL 2 titik peta lokasi kunjungan!');
           return;
         }
-        if (pickupType.includes('Dijemput') && !pickupAddress.trim()) {
+        if (isPickupRequested && !pickupAddress.trim()) {
           alert('Mohon isi alamat lengkap penjemputan Anda!');
           return;
         }
@@ -1951,7 +2247,9 @@
           time: tgTime,
           pax: tgPax,
           guide: selectedGuide,
-          pickupInfo: pickupType.includes('Dijemput') ? `Jemput di: ${pickupAddress.trim()}` : pickupType,
+          pickupInfo: isPickupRequested ? `Jemput di: ${pickupAddress.trim()} (+Ongkos ${formatRupiah(pickupFee)})` : pickupType,
+          pickupFee,
+          promoInfo: promoActive ? `${expectedCode} (-${promoPct}% / -${formatRupiah(promoDiscount)})` : '-',
           destinationsList: selectedDestNames,
           extraPointsCount,
           extraPointsFee,
@@ -1965,7 +2263,22 @@
         <div className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 animate-fadeIn">
           <div className="text-center max-w-3xl mx-auto space-y-2">
             <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#2B1A10]">{TRANSLATIONS[lang].tour_heading}</h1>
-            <p className="text-xs sm:text-sm text-gray-600">Pilih pemandu, hari kunjungan, titik kumpul (Tikum) / alamat penjemputan, dan minimal 2 lokasi peta (+{formatRupiah(paymentConfig.extraLocationFee)} per lokasi tambahan ke-3 dst).</p>
+            <p className="text-xs sm:text-sm text-gray-600">Kunjungi Pabrik Kulit Mentah/Bahan & Aksesoris, Pabrik Kulit Sepatu, & Pabrik Kulit Jaket — bisa bikin produknya sendiri di pabriknya + layanan antar belanja! Ongkos jemput alamat Rp 25.000 & minimal 2 lokasi peta (+{formatRupiah(paymentConfig.extraLocationFee)} per lokasi tambahan ke-3 dst).</p>
+          </div>
+
+          <div className="bg-amber-50/90 border border-[#C89656] rounded-3xl p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs shadow-sm">
+            <div className="bg-white/80 p-3.5 rounded-2xl border border-[#C89656]/30">
+              <strong className="text-[#6B3E26] block mb-1">1. Bisa Bikin Produk di Pabrik (+Rp 50rb)</strong>
+              <span className="text-gray-700">Kunjungan ke Pabrik Kulit Mentah & Aksesoris, Pabrik Sepatu, dan Pabrik Jaket sudah termasuk praktik membuat produknya sendiri di pabrik.</span>
+            </div>
+            <div className="bg-white/80 p-3.5 rounded-2xl border border-[#C89656]/30">
+              <strong className="text-[#6B3E26] block mb-1">2. Gratis Antar Belanja Sentra Kulit</strong>
+              <span className="text-gray-700">Setiap Tour Guide siap mengantar pengunjung berbelanja langsung ke DOMUSA LEATHER, SYAKIRA LEATHER & Piazza Firenze.</span>
+            </div>
+            <div className="bg-white/80 p-3.5 rounded-2xl border border-[#C89656]/30">
+              <strong className="text-[#6B3E26] block mb-1">3. Ongkos Penjemputan Rp 25.000</strong>
+              <span className="text-gray-700">Gratis jika bertemu di Titik Kumpul (Tikum). Jika meminta penjemputan ke alamat/hotel dikenakan ongkos Rp 25.000.</span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -1980,10 +2293,11 @@
                 </div>
                 <div className="text-xs bg-[#FAF6F0] p-3 rounded-xl space-y-1">
                   <div><strong>Jadwal:</strong> {guide.scheduleDays} ({guide.scheduleHours})</div>
+                  <div><strong>Spesialis:</strong> {guide.specialty}</div>
                   <div><strong>Tikum:</strong> {guide.meetingPoint}</div>
                 </div>
                 <div className="text-xs bg-amber-50 p-3 rounded-xl space-y-1 border border-amber-200">
-                  <div className="flex justify-between"><span>1–3 Org:</span><strong>{formatRupiah(guide.priceSingle)}/org</strong></div>
+                  <div className="flex justify-between"><span>1–3 Org (Termasuk Bikin Produk & Antar Belanja):</span><strong>{formatRupiah(guide.priceSingle)}/org</strong></div>
                   <div className="flex justify-between text-green-800"><span>4+ Org (Hemat!):</span><strong>{formatRupiah(guide.priceGroup4Plus)}/org</strong></div>
                 </div>
               </div>
@@ -2025,28 +2339,36 @@
                 </div>
               </div>
 
-              {/* Titik Kumpul (Tikum) & Alamat Penjemputan */}
+              {/* Titik Kumpul (Tikum) & Alamat Penjemputan (+Rp 25.000 jika dijemput) */}
               <div className="p-4 rounded-2xl bg-[#FAF6F0] border border-[#C89656]/40 space-y-3">
-                <label className="block font-bold text-[#6B3E26]">Titik Kumpul (Tikum) / Lokasi Penjemputan:</label>
+                <div className="flex justify-between items-center flex-wrap gap-1">
+                  <label className="block font-bold text-[#6B3E26]">Titik Kumpul (Tikum) / Lokasi Penjemputan:</label>
+                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isPickupRequested ? 'bg-orange-100 text-orange-800' : 'bg-green-100 text-green-800'}`}>
+                    {isPickupRequested ? `+Ongkos Jemput ${formatRupiah(paymentConfig.pickupFee || 25000)}` : 'Gratis (Datang ke Tikum)'}
+                  </span>
+                </div>
                 <select value={pickupType} onChange={e => setPickupType(e.target.value)} className="w-full p-2.5 rounded-xl bg-white border font-semibold">
-                  <option value="Titik Kumpul (Tikum) Sentra Kulit Sukaregang">Tikum 1: Gerbang Sentra Kulit Sukaregang (Jl. Gagak Lumayung)</option>
-                  <option value="Titik Kumpul (Tikum) Piazza Firenze Garut">Tikum 2: Area Parkir Pusat Belanja Piazza Firenze</option>
-                  <option value="Tikum Stasiun / Alun-Alun Garut">Tikum 3: Stasiun Garut / Alun-Alun Garut</option>
-                  <option value="Dijemput langsung ke Alamat Pengunjung">Minta Dijemput ke Alamat / Hotel / Penginapan</option>
+                  <option value="Titik Kumpul (Tikum) Sentra Kulit Sukaregang">Tikum 1: Gerbang Sentra Kulit Sukaregang (Gratis)</option>
+                  <option value="Titik Kumpul (Tikum) Piazza Firenze Garut">Tikum 2: Area Parkir Pusat Belanja Piazza Firenze (Gratis)</option>
+                  <option value="Tikum Stasiun / Alun-Alun Garut">Tikum 3: Stasiun Garut / Alun-Alun Garut (Gratis)</option>
+                  <option value="Dijemput langsung ke Alamat Pengunjung">Minta Dijemput ke Alamat / Hotel / Penginapan (+Ongkos Jemput Rp 25.000)</option>
                 </select>
-                <input
-                  type="text"
-                  value={pickupAddress}
-                  onChange={e => setPickupAddress(e.target.value)}
-                  placeholder="Isi alamat lengkap penjemputan / nama hotel jika ingin dijemput..."
-                  className="w-full p-2.5 rounded-xl bg-white border"
-                />
+                {isPickupRequested && (
+                  <input
+                    type="text"
+                    required
+                    value={pickupAddress}
+                    onChange={e => setPickupAddress(e.target.value)}
+                    placeholder="Isi alamat lengkap penjemputan / nama hotel di Garut (Wajib jika dijemput)..."
+                    className="w-full p-2.5 rounded-xl bg-white border border-orange-300"
+                  />
+                )}
               </div>
 
               {/* Titik Peta Minimal 2 (Lebih dari 2 ada biaya tambahan!) */}
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <label className="font-bold text-[#6B3E26]">Pilih Lokasi Peta (Wajib Minimal 2 Titik):</label>
+                  <label className="font-bold text-[#6B3E26]">Pilih Lokasi Pabrik & Belanja (Wajib Minimal 2 Titik — Bisa Bikin Produk & Antar Belanja):</label>
                   <span className={`font-bold ${selectedDestNames.length < 2 ? 'text-red-600' : 'text-green-700'}`}>
                     Terpilih: {selectedDestNames.length} Lokasi {extraPointsCount > 0 ? `(+${formatRupiah(extraPointsFee)} biaya tambahan)` : '(Termasuk dalam paket)'}
                   </span>
@@ -2055,17 +2377,42 @@
                   {destinations.map(dest => (
                     <label key={dest.id} className={`p-3 rounded-xl border flex items-start space-x-2 cursor-pointer ${selectedDestNames.includes(dest.name) ? 'bg-amber-50 border-[#6B3E26]' : 'bg-[#FAF6F0]'}`}>
                       <input type="checkbox" checked={selectedDestNames.includes(dest.name)} onChange={() => toggleDest(dest.name)} className="mt-1 accent-[#6B3E26]" />
-                      <span><strong>{dest.name}</strong></span>
+                      <div>
+                        <strong className="block">{dest.name}</strong>
+                        <span className="text-[10px] text-gray-600">{dest.category}</span>
+                      </div>
                     </label>
                   ))}
                 </div>
               </div>
 
+              <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-[#C89656]/50 space-y-2">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <label className="font-bold text-[#6B3E26]">Kode Promo Diskon ({promoAd?.discountPercent || 10}%):</label>
+                  {promoActive ? (
+                    <span className="text-[11px] font-bold text-green-700 bg-green-100 px-2.5 py-0.5 rounded-full">Kode {expectedCode} Aktif (-{promoPct}%) ✓</span>
+                  ) : (
+                    <button type="button" onClick={() => { setPromoInput(expectedCode); if (onClaimPromo) onClaimPromo(); }} className="text-[11px] font-bold text-[#6B3E26] underline">
+                      Pakai Kode {expectedCode}
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="text"
+                  value={promoInput}
+                  onChange={e => setPromoInput(e.target.value.toUpperCase())}
+                  placeholder={`Masukkan kode promo (contoh: ${expectedCode})`}
+                  className="w-full p-2.5 rounded-xl bg-white border font-mono font-bold uppercase"
+                />
+              </div>
+
               <div className="p-4 rounded-2xl bg-[#FAF6F0] border space-y-3">
                 <div className="flex justify-between items-center font-bold">
-                  <div>
-                    <div>Tarif Pemandu ({tgPax} Org × {formatRupiah(ratePerPerson)}): {formatRupiah(guideCost)}</div>
+                  <div className="space-y-0.5">
+                    <div>Tarif Pemandu & Bikin Produk di Pabrik + Antar Belanja ({tgPax} Org × {formatRupiah(ratePerPerson)}): {formatRupiah(guideCost)}</div>
+                    {isPickupRequested && <div className="text-orange-700">Ongkos Penjemputan ke Alamat/Hotel: +{formatRupiah(pickupFee)}</div>}
                     {extraPointsCount > 0 && <div className="text-orange-700">Tambahan {extraPointsCount} Lokasi Peta (&gt; 2 titik): +{formatRupiah(extraPointsFee)}</div>}
+                    {promoDiscount > 0 && <div className="text-green-700">Diskon Promo {expectedCode} ({promoPct}%): -{formatRupiah(promoDiscount)}</div>}
                   </div>
                   <span className="text-lg font-black text-[#6B3E26]">{formatRupiah(finalTotal)}</span>
                 </div>
@@ -2136,46 +2483,47 @@
     function App() {
       const [lang, setLang] = useState('id'); // 'id' | 'en'
       const [currentRoute, setCurrentRoute] = useState(() => {
-        try { return localStorage.getItem('sukaregang_user_session_v7') ? 'beranda' : 'landing'; } catch (e) { return 'landing'; }
+        try { return localStorage.getItem('sukaregang_user_session_v8') ? 'beranda' : 'landing'; } catch (e) { return 'landing'; }
       });
       const [currentUser, setCurrentUser] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('sukaregang_user_session_v7')) || null; } catch (e) { return null; }
+        try { return JSON.parse(localStorage.getItem('sukaregang_user_session_v8')) || null; } catch (e) { return null; }
       });
 
-      const [adminPin, setAdminPin] = useState(() => localStorage.getItem('sukaregang_admin_pin_v7') || DEFAULT_ADMIN_PIN);
+      const [adminPin, setAdminPin] = useState(() => localStorage.getItem('sukaregang_admin_pin_v8') || DEFAULT_ADMIN_PIN);
       const [paymentConfig, setPaymentConfig] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('sukaregang_pay_cfg_v7')) || DEFAULT_PAYMENT_CONFIG; } catch (e) { return DEFAULT_PAYMENT_CONFIG; }
+        try { return JSON.parse(localStorage.getItem('sukaregang_pay_cfg_v8')) || DEFAULT_PAYMENT_CONFIG; } catch (e) { return DEFAULT_PAYMENT_CONFIG; }
       });
       const [promoAd, setPromoAd] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('sukaregang_promo_v7')) || DEFAULT_PROMO_AD; } catch (e) { return DEFAULT_PROMO_AD; }
+        try { return JSON.parse(localStorage.getItem('sukaregang_promo_v9')) || DEFAULT_PROMO_AD; } catch (e) { return DEFAULT_PROMO_AD; }
       });
+      const [claimedPromo, setClaimedPromo] = useState(null);
       const [products, setProducts] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('sukaregang_products_v7')) || INITIAL_PRODUCTS; } catch (e) { return INITIAL_PRODUCTS; }
+        try { return JSON.parse(localStorage.getItem('sukaregang_products_v8')) || INITIAL_PRODUCTS; } catch (e) { return INITIAL_PRODUCTS; }
       });
       const [guides, setGuides] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('sukaregang_guides_v7')) || DEFAULT_TOUR_GUIDES; } catch (e) { return DEFAULT_TOUR_GUIDES; }
+        try { return JSON.parse(localStorage.getItem('sukaregang_guides_v8')) || DEFAULT_TOUR_GUIDES; } catch (e) { return DEFAULT_TOUR_GUIDES; }
       });
       const [workshops, setWorkshops] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('sukaregang_workshops_v7')) || DEFAULT_WORKSHOPS; } catch (e) { return DEFAULT_WORKSHOPS; }
+        try { return JSON.parse(localStorage.getItem('sukaregang_workshops_v8')) || DEFAULT_WORKSHOPS; } catch (e) { return DEFAULT_WORKSHOPS; }
       });
       const [workshopAdmin, setWorkshopAdmin] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('sukaregang_ws_admin_v7')) || DEFAULT_WORKSHOP_ADMIN; } catch (e) { return DEFAULT_WORKSHOP_ADMIN; }
+        try { return JSON.parse(localStorage.getItem('sukaregang_ws_admin_v8')) || DEFAULT_WORKSHOP_ADMIN; } catch (e) { return DEFAULT_WORKSHOP_ADMIN; }
       });
       const [umkmAdmin, setUmkmAdmin] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('sukaregang_umkm_admin_v7')) || DEFAULT_UMKM_ADMIN; } catch (e) { return DEFAULT_UMKM_ADMIN; }
+        try { return JSON.parse(localStorage.getItem('sukaregang_umkm_admin_v8')) || DEFAULT_UMKM_ADMIN; } catch (e) { return DEFAULT_UMKM_ADMIN; }
       });
       const [destinations] = useState(DEFAULT_DESTINATIONS);
       const [appContent, setAppContent] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('sukaregang_content_v7')) || DEFAULT_CONTENT; } catch (e) { return DEFAULT_CONTENT; }
+        try { return JSON.parse(localStorage.getItem('sukaregang_content_v8')) || DEFAULT_CONTENT; } catch (e) { return DEFAULT_CONTENT; }
       });
       const [orders, setOrders] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('sukaregang_orders_v7')) || []; } catch (e) { return []; }
+        try { return JSON.parse(localStorage.getItem('sukaregang_orders_v8')) || []; } catch (e) { return []; }
       });
       const [membershipRequests, setMembershipRequests] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('sukaregang_members_v7')) || []; } catch (e) { return []; }
+        try { return JSON.parse(localStorage.getItem('sukaregang_members_v8')) || []; } catch (e) { return []; }
       });
       const [umkmSubmissions, setUmkmSubmissions] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('sukaregang_umkm_subs_v7')) || []; } catch (e) { return []; }
+        try { return JSON.parse(localStorage.getItem('sukaregang_umkm_subs_v8')) || []; } catch (e) { return []; }
       });
 
       // Modals
@@ -2220,20 +2568,27 @@
       useEffect(() => { if (currentUser) setMemName(currentUser.name); }, [currentUser]);
 
       // Persist LocalStorage
-      useEffect(() => { try { localStorage.setItem('sukaregang_admin_pin_v7', adminPin); } catch (e) {} }, [adminPin]);
-      useEffect(() => { try { localStorage.setItem('sukaregang_pay_cfg_v7', JSON.stringify(paymentConfig)); } catch (e) {} }, [paymentConfig]);
-      useEffect(() => { try { localStorage.setItem('sukaregang_promo_v7', JSON.stringify(promoAd)); } catch (e) {} }, [promoAd]);
-      useEffect(() => { try { localStorage.setItem('sukaregang_products_v7', JSON.stringify(products)); } catch (e) {} }, [products]);
-      useEffect(() => { try { localStorage.setItem('sukaregang_guides_v7', JSON.stringify(guides)); } catch (e) {} }, [guides]);
-      useEffect(() => { try { localStorage.setItem('sukaregang_workshops_v7', JSON.stringify(workshops)); } catch (e) {} }, [workshops]);
-      useEffect(() => { try { localStorage.setItem('sukaregang_ws_admin_v7', JSON.stringify(workshopAdmin)); } catch (e) {} }, [workshopAdmin]);
-      useEffect(() => { try { localStorage.setItem('sukaregang_umkm_admin_v7', JSON.stringify(umkmAdmin)); } catch (e) {} }, [umkmAdmin]);
-      useEffect(() => { try { localStorage.setItem('sukaregang_content_v7', JSON.stringify(appContent)); } catch (e) {} }, [appContent]);
-      useEffect(() => { try { localStorage.setItem('sukaregang_orders_v7', JSON.stringify(orders)); } catch (e) {} }, [orders]);
-      useEffect(() => { try { localStorage.setItem('sukaregang_members_v7', JSON.stringify(membershipRequests)); } catch (e) {} }, [membershipRequests]);
-      useEffect(() => { try { localStorage.setItem('sukaregang_umkm_subs_v7', JSON.stringify(umkmSubmissions)); } catch (e) {} }, [umkmSubmissions]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_admin_pin_v8', adminPin); } catch (e) {} }, [adminPin]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_pay_cfg_v8', JSON.stringify(paymentConfig)); } catch (e) {} }, [paymentConfig]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_promo_v9', JSON.stringify(promoAd)); } catch (e) {} }, [promoAd]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_products_v8', JSON.stringify(products)); } catch (e) {} }, [products]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_guides_v8', JSON.stringify(guides)); } catch (e) {} }, [guides]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_workshops_v8', JSON.stringify(workshops)); } catch (e) {} }, [workshops]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_ws_admin_v8', JSON.stringify(workshopAdmin)); } catch (e) {} }, [workshopAdmin]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_umkm_admin_v8', JSON.stringify(umkmAdmin)); } catch (e) {} }, [umkmAdmin]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_content_v8', JSON.stringify(appContent)); } catch (e) {} }, [appContent]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_orders_v8', JSON.stringify(orders)); } catch (e) {} }, [orders]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_members_v8', JSON.stringify(membershipRequests)); } catch (e) {} }, [membershipRequests]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_umkm_subs_v8', JSON.stringify(umkmSubmissions)); } catch (e) {} }, [umkmSubmissions]);
 
       const showToast = (msg) => { setToastMessage(msg); setTimeout(() => setToastMessage(null), 3500); };
+
+      const handleClaimPromo = () => {
+        const code = (promoAd.promoCode || 'AKHIRTAHUN10').trim().toUpperCase();
+        const pct = Number(promoAd.discountPercent) || 10;
+        setClaimedPromo({ code, discountPercent: pct });
+        showToast(`Kode promo ${code} aktif! Diskon ${pct}% otomatis diterapkan.`);
+      };
 
       const activeMemberPackage = currentUser && membershipRequests.find(
         m => (m.email === currentUser.email || m.name === currentUser.name) && m.status === 'Aktif (Disetujui)'
@@ -2255,6 +2610,9 @@
           `- Jam Tour: ${formData.time}\n` +
           `- Jumlah Peserta: ${formData.pax} Orang\n` +
           `- Titik Kumpul / Alamat Jemput: ${formData.pickupInfo}\n` +
+          `- Ongkos Penjemputan: ${formData.pickupFee > 0 ? formatRupiah(formData.pickupFee) : 'Gratis (Tikum)'}\n` +
+          `- Rute: Pabrik Kulit Mentah/Sepatu/Jaket (Bisa Bikin Produk di Pabrik) + Antar Belanja\n` +
+          `- Kode Promo: ${formData.promoInfo || '-'}\n` +
           `- Metode Bayar: ${formData.paymentMethod} (Ref: ${formData.paymentRef})\n` +
           `- Total Biaya: ${formData.totalPrice}\n\n` +
           `Titik Peta Kunjungan:\n${destText}\n\n` +
@@ -2285,8 +2643,10 @@
           `- Acara: ${formData.workshopTitle}\n` +
           `- Narasumber: ${formData.speaker}\n` +
           `- Tempat / Aula: ${formData.venue}\n` +
+          (formData.venueMapUrl ? `- Google Maps Lokasi: ${formData.venueMapUrl}\n` : '') +
           `- Tanggal: ${formData.date} (${formData.scheduleInfo})\n` +
           `- Jumlah Peserta: ${formData.pax} Orang\n` +
+          `- Kode Promo: ${formData.promoInfo || '-'}\n` +
           `- Metode Bayar: ${formData.paymentMethod} (Ref: ${formData.paymentRef})\n` +
           `- Total Bayar: ${formData.totalPrice}\n\n` +
           `Mohon dicek & disetujui Admin ${workshopAdmin.name}. Terima kasih!`;
@@ -2434,7 +2794,7 @@
                 lang={lang}
                 onLogin={(user) => {
                   setCurrentUser(user);
-                  localStorage.setItem('sukaregang_user_session_v7', JSON.stringify(user));
+                  localStorage.setItem('sukaregang_user_session_v8', JSON.stringify(user));
                   setCurrentRoute('beranda');
                   showToast(`Selamat datang, ${user.name}!`);
                 }}
@@ -2446,7 +2806,7 @@
                 adminPin={adminPin}
                 onSuccess={(admin) => {
                   setCurrentUser(admin);
-                  localStorage.setItem('sukaregang_user_session_v7', JSON.stringify(admin));
+                  localStorage.setItem('sukaregang_user_session_v8', JSON.stringify(admin));
                   setCurrentRoute('admin_dashboard');
                   showToast('PIN Valid! Selamat datang di Dashboard Admin.');
                 }}
@@ -2482,7 +2842,7 @@
                 }}
                 onRejectUmkm={(id) => { setUmkmSubmissions(prev => prev.map(u => u.id === id ? { ...u, status: 'Ditolak' } : u)); showToast('Pengajuan UMKM ditolak.'); }}
                 promoAd={promoAd}
-                onSavePromoAd={(ad) => { setPromoAd(ad); showToast('Iklan foto diperbarui!'); }}
+                onSavePromoAd={(ad) => { setPromoAd(ad); showToast('Pop-Up Iklan Promo disimpan & diterapkan ke Beranda!'); }}
                 appContent={appContent}
                 onSaveContent={(c) => { setAppContent(c); showToast('Konten disimpan!'); }}
                 products={products}
@@ -2505,7 +2865,7 @@
                 adminPin={adminPin}
                 onSaveAdminPin={(pin) => { setAdminPin(pin); showToast('PIN diubah!'); }}
                 onNavigate={setCurrentRoute}
-                onLogout={() => { localStorage.removeItem('sukaregang_user_session_v7'); setCurrentUser(null); setCurrentRoute('landing'); }}
+                onLogout={() => { localStorage.removeItem('sukaregang_user_session_v8'); setCurrentUser(null); setCurrentRoute('landing'); }}
               />
             )}
             {currentRoute === 'beranda' && currentUser && (
@@ -2527,19 +2887,24 @@
               <TabWorkshop
                 currentUser={currentUser} workshops={workshops} workshopAdmin={workshopAdmin}
                 paymentConfig={paymentConfig} activeMemberPackage={activeMemberPackage}
+                promoAd={promoAd} claimedPromo={claimedPromo} onClaimPromo={handleClaimPromo}
                 onOpenMembershipModal={(pkg) => { setSelectedMemberPkg(pkg || MEMBERSHIP_PACKAGES[0]); setIsMembershipModalOpen(true); }}
                 onBookWorkshop={handleBookWorkshop} lang={lang}
               />
             )}
             {currentRoute === 'tour' && currentUser && (
-              <TabTourGuide currentUser={currentUser} guides={guides} destinations={destinations} paymentConfig={paymentConfig} onBookTourGuide={handleBookTourGuide} lang={lang} />
+              <TabTourGuide
+                currentUser={currentUser} guides={guides} destinations={destinations}
+                paymentConfig={paymentConfig} promoAd={promoAd} claimedPromo={claimedPromo} onClaimPromo={handleClaimPromo}
+                onBookTourGuide={handleBookTourGuide} lang={lang}
+              />
             )}
             {currentRoute === 'profil' && currentUser && (
               <TabProfil
-                currentUser={currentUser} onUpdateUser={u => { setCurrentUser(u); localStorage.setItem('sukaregang_user_session_v7', JSON.stringify(u)); }}
+                currentUser={currentUser} onUpdateUser={u => { setCurrentUser(u); localStorage.setItem('sukaregang_user_session_v8', JSON.stringify(u)); }}
                 orders={orders} activeMemberPackage={activeMemberPackage}
                 onOpenMembershipModal={(pkg) => { setSelectedMemberPkg(pkg || MEMBERSHIP_PACKAGES[0]); setIsMembershipModalOpen(true); }}
-                onLogout={() => { localStorage.removeItem('sukaregang_user_session_v7'); setCurrentUser(null); setCurrentRoute('landing'); }}
+                onLogout={() => { localStorage.removeItem('sukaregang_user_session_v8'); setCurrentUser(null); setCurrentRoute('landing'); }}
               />
             )}
           </main>
@@ -2563,37 +2928,59 @@
             </nav>
           )}
 
-          {/* POP-UP IKLAN BERBASIS FOTO (PRODUK, WORKSHOP, PROMO, TOUR GUIDE) */}
+          {/* POP-UP IKLAN PROMO BERANDA (FOTO / VIDEO + KLAIM DISKON 10% AKHIRTAHUN10) */}
           {isPromoModalOpen && (
             <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
-              <div className="bg-[#FFFDF9] rounded-3xl max-w-2xl w-full overflow-hidden border-2 border-[#DFB15B] shadow-2xl max-h-[92vh] overflow-y-auto">
-                <div className="relative h-48 sm:h-56">
-                  <img src={promoAd.heroPhoto} alt="Banner Promo" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#2B1A10] via-[#2B1A10]/60 to-transparent flex flex-col justify-end p-5 text-white">
-                    <button onClick={() => setIsPromoModalOpen(false)} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 text-white text-xs font-bold">✕</button>
-                    <span className="w-max px-3 py-1 rounded-full bg-[#DFB15B] text-[#2B1A10] text-[10px] font-black uppercase mb-1">{promoAd.badge}</span>
-                    <h2 className="font-serif text-xl sm:text-2xl font-bold">{promoAd.title}</h2>
-                  </div>
+              <div className="bg-[#FFFDF9] rounded-3xl max-w-xl w-full overflow-hidden border-2 border-[#6B3E26] ring-2 ring-[#C89656] shadow-2xl max-h-[92vh] overflow-y-auto">
+                <div className="relative">
+                  {renderPromoMediaElement(promoAd, 'h-56 sm:h-64')}
+                  <button
+                    onClick={() => setIsPromoModalOpen(false)}
+                    aria-label="Tutup Pop-Up"
+                    className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#2B1A10]/85 hover:bg-[#6B3E26] text-white text-xs font-bold flex items-center justify-center border border-[#C89656] shadow"
+                  >
+                    ✕
+                  </button>
                 </div>
 
-                <div className="p-5 space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <div onClick={() => { setIsPromoModalOpen(false); setCurrentRoute('peta'); }} className="cursor-pointer rounded-2xl overflow-hidden bg-[#FAF6F0] border border-[#C89656]/40 hover:shadow">
-                      <img src={promoAd.productPhoto} alt="Produk" className="w-full h-28 object-cover" />
-                      <div className="p-2.5"><h4 className="font-bold text-[#6B3E26]">{promoAd.productAdTitle}</h4><p className="text-[10px] text-gray-600">{promoAd.productAdDesc}</p></div>
-                    </div>
-                    <div onClick={() => { setIsPromoModalOpen(false); setCurrentRoute('workshop'); }} className="cursor-pointer rounded-2xl overflow-hidden bg-[#FAF6F0] border border-[#C89656]/40 hover:shadow">
-                      <img src={promoAd.workshopPhoto} alt="Workshop" className="w-full h-28 object-cover" />
-                      <div className="p-2.5"><h4 className="font-bold text-[#6B3E26]">{promoAd.workshopAdTitle}</h4><p className="text-[10px] text-gray-600">{promoAd.workshopAdDesc}</p></div>
-                    </div>
-                    <div onClick={() => { setIsPromoModalOpen(false); setCurrentRoute('tour'); }} className="cursor-pointer rounded-2xl overflow-hidden bg-[#FAF6F0] border border-[#C89656]/40 hover:shadow">
-                      <img src={promoAd.guidePhoto} alt="Tour Guide" className="w-full h-28 object-cover" />
-                      <div className="p-2.5"><h4 className="font-bold text-[#6B3E26]">{promoAd.guideAdTitle}</h4><p className="text-[10px] text-gray-600">{promoAd.guideAdDesc}</p></div>
-                    </div>
+                <div className="p-6 space-y-4 border-t-2 border-dashed border-[#C89656]">
+                  <span className="inline-block px-3.5 py-1 rounded-full bg-[#DFB15B] text-[#2B1A10] text-[10px] font-black uppercase tracking-wider shadow-sm">
+                    {promoAd.badge || 'PROMO SPESIAL AKHIR TAHUN'}
+                  </span>
+                  <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#2B1A10] leading-snug">{promoAd.title}</h2>
+                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">{promoAd.subtitle}</p>
+                  <div className="text-xs font-bold text-[#6B3E26] bg-[#FAF6F0] px-3.5 py-2.5 rounded-xl border border-[#C89656]/50 flex items-center justify-between flex-wrap gap-2">
+                    <span>Kode Promo Otomatis: <span className="font-mono text-green-800">{promoAd.promoCode || 'AKHIRTAHUN10'}</span></span>
+                    <span className="px-2 py-0.5 rounded-full bg-green-100 text-green-800">Potongan {promoAd.discountPercent || 10}%</span>
                   </div>
-                  <div className="flex gap-3">
-                    <button onClick={() => { setIsPromoModalOpen(false); setCurrentRoute('workshop'); }} className="flex-1 py-3 rounded-xl bg-[#6B3E26] text-white font-bold text-xs">{promoAd.ctaText}</button>
-                    <button onClick={() => setIsPromoModalOpen(false)} className="px-5 py-3 rounded-xl bg-gray-100 text-gray-700 font-bold text-xs">Tutup</button>
+
+                  <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+                    <button
+                      onClick={() => {
+                        handleClaimPromo();
+                        setIsPromoModalOpen(false);
+                        setCurrentRoute(promoAd.ctaTarget || 'tour');
+                      }}
+                      className="flex-1 py-3.5 px-4 rounded-xl bg-[#6B3E26] hover:bg-[#2B1A10] text-white font-bold text-xs shadow-lg transition"
+                    >
+                      Klaim Diskon {promoAd.discountPercent || 10}% Sekarang
+                    </button>
+                    <button
+                      onClick={() => {
+                        handleClaimPromo();
+                        setIsPromoModalOpen(false);
+                        setCurrentRoute(promoAd.ctaTarget === 'workshop' ? 'tour' : 'workshop');
+                      }}
+                      className="py-3.5 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#6B3E26] font-bold text-xs border border-[#C89656]/50 transition"
+                    >
+                      {promoAd.ctaTarget === 'workshop' ? 'Klaim ke Tour Guide' : 'Klaim ke Workshop'}
+                    </button>
+                    <button
+                      onClick={() => setIsPromoModalOpen(false)}
+                      className="py-3.5 px-5 rounded-xl bg-[#FAF6F0] hover:bg-gray-200 text-gray-700 font-bold text-xs border border-[#C89656]/40 transition"
+                    >
+                      Nanti Saja
+                    </button>
                   </div>
                 </div>
               </div>
