@@ -1,0 +1,2755 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2B1A10">
+  <meta name="referrer" content="no-referrer-when-downgrade">
+  <meta name="description" content="Sukaregang Discovery - Wisata Edukasi, Sejarah WBTB Garut, DOMUSA LEATHER, SYAKIRA LEATHER, Workshop, Seminar UMKM, Mitra UMKM & Tour Guide">
+  <title>Sukaregang Discovery - Sentra Kerajinan Kulit Asli Garut</title>
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="apple-touch-icon" href="./logo.png">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React 18 & ReactDOM CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel Standalone for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Leaflet Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            creamBg: '#FAF6F0',
+            ivoryCard: '#FFFDF9',
+            cognac: '#6B3E26',
+            espresso: '#2B1A10',
+            goldAntique: '#C89656',
+            goldAccent: '#DFB15B',
+            leatherTan: '#A05D3B',
+            charcoal: '#1F1815',
+          },
+          fontFamily: {
+            serif: ['Playfair Display', 'Cinzel', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'leather': '0 10px 25px -5px rgba(43, 26, 16, 0.12), 0 8px 10px -6px rgba(43, 26, 16, 0.08)',
+            'leather-lg': '0 20px 35px -10px rgba(43, 26, 16, 0.2), 0 10px 15px -5px rgba(43, 26, 16, 0.1)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .border-stitched {
+      border: 2px dashed #C89656;
+      box-shadow: inset 0 0 0 2px #FAF6F0;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #FAF6F0; }
+    ::-webkit-scrollbar-thumb { background: #C89656; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #6B3E26; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#FAF6F0] text-[#2B1A10] antialiased selection:bg-[#C89656] selection:text-white min-h-screen flex flex-col">
+  <div id="root" class="flex-1 flex flex-col w-full"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // SVG Icons
+    const ICON_PATHS = {
+      'home': 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10',
+      'book-open': 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',
+      'shopping-bag': 'M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z M3 6h18 M16 10a4 4 0 0 1-8 0',
+      'hammer': 'M15 12l-8.5 8.5a2.12 2.12 0 1 1-3-3L12 9 M17.64 6.36a3.5 3.5 0 0 0-4.95 0L10.5 8.5l5 5 2.14-2.14a3.5 3.5 0 0 0 0-4.95z',
+      'compass': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z',
+      'user': 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+      'map-pin': 'M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+      'arrow-right': 'M5 12h14 M12 5l7 7-7 7',
+      'clock': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 6v6l4 2',
+      'check-circle': 'M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4L12 14.01l-3-3',
+      'external-link': 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6 M15 3h6v6 M10 14L21 3',
+      'sparkles': 'M12 3l1.912 5.885L20 10l-5.885 1.912L12 18l-1.912-5.885L4 10l5.885-1.912z',
+      'log-out': 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9',
+      'shield-check': 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 12l2 2 4-4',
+      'lock': 'M19 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2z M7 11V7a5 5 0 0 1 10 0v4',
+      'star': 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z',
+      'bell': 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0',
+      'edit': 'M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7 M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z',
+      'video': 'M23 7l-7 5 7 5V7z M14 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z',
+      'phone': 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z',
+      'camera': 'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+      'navigation': 'M3 11l19-9-9 19-2-8-8-2z',
+      'award': 'M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M8.21 13.89L7 23l5-3 5 3-1.21-9.12',
+      'tag': 'M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z M7 7h.01',
+      'globe': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M2 12h20 M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z',
+      'store': 'M3 9l1-5h16l1 5 M4 9v11h16V9 M9 20v-6h6v6'
+    };
+
+    function Icon({ name, className = "w-5 h-5", ...props }) {
+      const path = ICON_PATHS[name];
+      if (path) {
+        return (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`inline-block flex-shrink-0 ${className}`} {...props}>
+            <path d={path} />
+          </svg>
+        );
+      }
+      return <span className={`inline-block ${className}`}>•</span>;
+    }
+
+    function BrandLogo({ size = "md", showText = true, lightText = false, onClick }) {
+      const sizeClasses = { sm: "w-8 h-8", md: "w-11 h-11", lg: "w-16 h-16", xl: "w-24 h-24" };
+      const [imgError, setImgError] = useState(false);
+
+      return (
+        <div onClick={onClick} className="flex items-center space-x-3 select-none cursor-pointer">
+          <div className={`relative ${sizeClasses[size]} flex-shrink-0 transition-transform duration-300 hover:scale-105 drop-shadow-md flex items-center justify-center`}>
+            {!imgError ? (
+              <img src="./logo.png" alt="Logo Sukaregang Discovery" className="w-full h-full object-contain drop-shadow" onError={() => setImgError(true)} />
+            ) : (
+              <svg viewBox="0 0 100 115" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 5 L90 20 V55 C90 82 50 110 50 110 C50 110 10 82 10 55 V20 L50 5 Z" fill="#6B3E26" stroke="#C89656" strokeWidth="3" />
+                <text x="50" y="70" textAnchor="middle" fill="#FAF6F0" fontFamily="Playfair Display, serif" fontWeight="bold" fontSize="28">S</text>
+              </svg>
+            )}
+          </div>
+          {showText && (
+            <div className="flex flex-col text-left">
+              <span className={`font-serif font-black tracking-wider leading-tight ${size === 'lg' ? 'text-2xl' : size === 'xl' ? 'text-3xl' : 'text-lg sm:text-xl'} ${lightText ? 'text-[#FAF6F0]' : 'text-[#2B1A10]'}`}>
+                SUKAREGANG
+              </span>
+              <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.25em] font-extrabold uppercase text-[#C89656] -mt-0.5">
+                DISCOVERY • GARUT
+              </span>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function QrisPaymentCard({ amountText, accountPhone }) {
+      return (
+        <div className="bg-white p-4 rounded-2xl border-2 border-[#2B1A10] shadow-md max-w-[260px] mx-auto text-center space-y-2">
+          <div className="flex items-center justify-between border-b pb-1.5">
+            <span className="font-black text-xs tracking-wider text-[#2B1A10]">QRIS</span>
+            <span className="text-[10px] font-bold text-[#6B3E26]">Sukaregang Discovery</span>
+          </div>
+          <div className="p-2 bg-white border border-gray-200 rounded-xl flex justify-center">
+            <svg viewBox="0 0 120 120" className="w-32 h-32">
+              <rect width="120" height="120" fill="#FFFFFF" />
+              <rect x="8" y="8" width="28" height="28" fill="none" stroke="#111" strokeWidth="5" />
+              <rect x="16" y="16" width="12" height="12" fill="#111" />
+              <rect x="84" y="8" width="28" height="28" fill="none" stroke="#111" strokeWidth="5" />
+              <rect x="92" y="16" width="12" height="12" fill="#111" />
+              <rect x="8" y="84" width="28" height="28" fill="none" stroke="#111" strokeWidth="5" />
+              <rect x="16" y="92" width="12" height="12" fill="#111" />
+              <rect x="44" y="12" width="8" height="8" fill="#111" />
+              <rect x="60" y="12" width="12" height="8" fill="#111" />
+              <rect x="48" y="28" width="16" height="8" fill="#111" />
+              <rect x="12" y="48" width="12" height="8" fill="#111" />
+              <rect x="32" y="44" width="12" height="12" fill="#111" />
+              <rect x="52" y="48" width="16" height="16" fill="#6B3E26" />
+              <rect x="76" y="44" width="12" height="8" fill="#111" />
+              <rect x="96" y="48" width="12" height="16" fill="#111" />
+              <rect x="12" y="64" width="16" height="8" fill="#111" />
+              <rect x="44" y="72" width="8" height="16" fill="#111" />
+              <rect x="64" y="76" width="16" height="8" fill="#111" />
+              <rect x="88" y="72" width="16" height="12" fill="#111" />
+              <rect x="48" y="96" width="16" height="12" fill="#111" />
+              <rect x="72" y="92" width="12" height="16" fill="#111" />
+              <rect x="92" y="96" width="16" height="12" fill="#111" />
+            </svg>
+          </div>
+          <div className="bg-[#FAF6F0] rounded-xl p-2 text-[11px] space-y-0.5">
+            <span className="text-gray-500 block">DANA / QRIS Resmi:</span>
+            <span className="font-black text-[#6B3E26] text-xs block">{accountPhone}</span>
+            <span className="font-bold text-[#2B1A10] block">Tagihan: {amountText}</span>
+          </div>
+        </div>
+      );
+    }
+
+    // KAMUS DWIBAHASA OTOMATIS (INDONESIA & ENGLISH)
+    const TRANSLATIONS = {
+      id: {
+        nav_home: 'Beranda',
+        nav_history: 'Sejarah & Usaha',
+        nav_map_shop: 'Peta & Belanja',
+        nav_workshop: 'Workshop',
+        nav_guide: 'Tour Guide',
+        nav_profile: 'Profil Saya',
+        login_btn: 'Masuk ke Aplikasi',
+        about_btn: 'Tentang Aplikasi',
+        welcome: 'Selamat Datang',
+        hero_badge: 'Warisan Budaya Tak Benda (WBTB) Jawa Barat 2025',
+        umkm_banner_title: 'Punya Toko, Bengkel, atau Produk Kulit di Sukaregang?',
+        umkm_banner_sub: 'Gabung sebagai Mitra UMKM Sukaregang Discovery. Pasarkan produk Anda ke wisatawan & pembeli online dengan komisi transparan 20% per transaksi.',
+        umkm_join_btn: 'Gabung Mitra UMKM',
+        member_title: 'Paket Membership Workshop Sukaregang',
+        member_join_btn: 'Daftar Membership',
+        sejarah_heading: 'Sejarah, Perawatan & Panduan Usaha Sukaregang',
+        sejarah_sub: 'Pusat literasi sejarah WBTB 2025, jenis kulit, perawatan, dan panduan izin usaha OSS/NIB.',
+        tab_hist: '1. Sejarah Sukaregang (WBTB 2025)',
+        tab_types: '2. Jenis Kulit & Video Edukasi',
+        tab_care: '3. Cara Merawat Kulit Asli',
+        tab_oss: '4. Buka Usaha / Pabrik (OSS & IPAL)',
+        tour_heading: 'Tour Guide & Penjemputan Wisata Sukaregang',
+        ws_heading: 'Workshop & Seminar Pengrajin Kulit',
+        map_heading: 'Peta & Toko Resmi DOMUSA / SYAKIRA LEATHER'
+      },
+      en: {
+        nav_home: 'Home',
+        nav_history: 'History & Craft',
+        nav_map_shop: 'Map & Shop',
+        nav_workshop: 'Workshops',
+        nav_guide: 'Tour Guide',
+        nav_profile: 'My Profile',
+        login_btn: 'Enter Application',
+        about_btn: 'About App',
+        welcome: 'Welcome',
+        hero_badge: 'West Java Intangible Cultural Heritage (WBTB) 2025',
+        umkm_banner_title: 'Own a Leather Shop, Workshop, or Tannery in Sukaregang?',
+        umkm_banner_sub: 'Join Sukaregang Discovery as an MSME Partner. Showcase your products to tourists & online buyers with a transparent 20% commission per transaction.',
+        umkm_join_btn: 'Join MSME Partner',
+        member_title: 'Sukaregang Workshop Membership Packages',
+        member_join_btn: 'Register Membership',
+        sejarah_heading: 'History, Leather Care & Business Licensing Guide',
+        sejarah_sub: 'Complete literacy of WBTB 2025 heritage, leather types, maintenance, and OSS/NIB business licensing.',
+        tab_hist: '1. Sukaregang History (WBTB 2025)',
+        tab_types: '2. Leather Types & Video Guides',
+        tab_care: '3. Genuine Leather Care Guide',
+        tab_oss: '4. Business & Tannery Licensing (OSS)',
+        tour_heading: 'Sukaregang Licensed Tour Guides & Pick-Up',
+        ws_heading: 'Leather Craft Workshops & MSME Seminars',
+        map_heading: 'Interactive Map & Official DOMUSA / SYAKIRA Stores'
+      }
+    };
+
+    // PAKET MEMBERSHIP WORKSHOP (BASIC PASS RP 30.000, ARTISAN PASS RP 99.000, MASTER CRAFTER RP 299.000)
+    const MEMBERSHIP_PACKAGES = [
+      {
+        id: 'mem-basic',
+        name: 'Paket Basic Pass',
+        priceNum: 30000,
+        priceLabel: 'Rp 30.000',
+        period: 'Sekali Bayar (Biaya Administrasi Dasar)',
+        discountPercent: 0,
+        voucherNominal: 15000,
+        benefits: [
+          'Akses pemesanan seluruh kelas workshop & seminar',
+          'Voucher potongan Rp 15.000 pada sesi workshop pertama',
+          'E-Sertifikat partisipasi resmi Sukaregang Discovery'
+        ]
+      },
+      {
+        id: 'mem-artisan',
+        name: 'Paket Artisan Pass',
+        priceNum: 99000,
+        priceLabel: 'Rp 99.000',
+        period: '3 Bulan',
+        discountPercent: 15,
+        voucherNominal: 0,
+        benefits: [
+          'Diskon 15% untuk semua kelas workshop',
+          'Diskon 10% pembelian bahan kulit pilihan',
+          'Prioritas pemilihan jadwal & E-Sertifikat resmi'
+        ]
+      },
+      {
+        id: 'mem-master',
+        name: 'Paket Master Crafter & Entrepreneur',
+        priceNum: 299000,
+        priceLabel: 'Rp 299.000',
+        period: '1 Tahun',
+        discountPercent: 25,
+        voucherNominal: 0,
+        benefits: [
+          'Diskon 25% untuk seluruh kelas workshop',
+          'Gratis seminar wirausaha bulanan & konsultasi pengrajin',
+          'Akses harga grosir bahan & titip jual produk (komisi 20%)'
+        ]
+      }
+    ];
+
+    // PAKET PENDAFTARAN MITRA UMKM (REGULER RP 30.000, TERVERIFIKASI RP 150.000, PRIORITAS RP 350.000/THN)
+    const UMKM_PACKAGES = [
+      {
+        id: 'umkm-reguler',
+        name: 'Paket Mitra Reguler',
+        priceNum: 30000,
+        priceLabel: 'Rp 30.000',
+        period: 'Sekali Bayar (Administrasi & Verifikasi Awal)',
+        commissionText: 'Komisi 20% per transaksi berhasil',
+        benefits: [
+          'Maksimal 10 produk tayang di etalase Belanja',
+          'Integrasi langsung link toko / Shopee / WhatsApp',
+          'Skema bagi hasil transparan 20% per transaksi'
+        ]
+      },
+      {
+        id: 'umkm-verified',
+        name: 'Paket Mitra Terverifikasi',
+        priceNum: 150000,
+        priceLabel: 'Rp 150.000',
+        period: 'Sekali Bayar',
+        commissionText: 'Komisi 20% per transaksi berhasil',
+        benefits: [
+          'Badge Toko Terverifikasi Resmi Sukaregang',
+          'Pin lokasi eksklusif di Peta Interaktif Sukaregang',
+          'Kurasi katalog produk & komisi 20% per transaksi'
+        ]
+      },
+      {
+        id: 'umkm-priority',
+        name: 'Paket Mitra Prioritas',
+        priceNum: 350000,
+        priceLabel: 'Rp 350.000 / Tahun',
+        period: '1 Tahun',
+        commissionText: 'Komisi 20% per transaksi berhasil',
+        benefits: [
+          'Tampil di Banner Utama Beranda & Pop-up Promo',
+          'Rekomendasi Utama oleh Tour Guide kepada wisatawan',
+          'Prioritas kurasi etalase & komisi 20% per transaksi'
+        ]
+      }
+    ];
+
+    const CATEGORY_FALLBACK_IMAGES = {
+      'Jaket Kulit Pria': [
+        'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1520975916090-3105956dac38?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1509551388413-e18d0ac5d495?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=700&q=80'
+      ],
+      'Sepatu Pria & Wanita': [
+        'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=700&q=80',
+        'https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=700&q=80'
+      ],
+      'Tas & Dompet': [
+        'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=700&q=80'
+      ]
+    };
+
+    function resolveAutoProductImage(shopeeUrl, category, index = 0) {
+      if (shopeeUrl) {
+        const match = shopeeUrl.match(/image_ids=([^&#]+)/);
+        if (match && match[1]) {
+          const cleanId = decodeURIComponent(match[1]).split(',')[0].trim();
+          if (cleanId) return `https://down-id.img.susercontent.com/file/${cleanId}`;
+        }
+      }
+      const pool = CATEGORY_FALLBACK_IMAGES[category] || CATEGORY_FALLBACK_IMAGES['Jaket Kulit Pria'];
+      return pool[index % pool.length];
+    }
+
+    function getCategoryFallback(category) {
+      const pool = CATEGORY_FALLBACK_IMAGES[category] || CATEGORY_FALLBACK_IMAGES['Jaket Kulit Pria'];
+      return pool[0];
+    }
+
+    function formatRupiah(num) {
+      return `Rp ${Number(num || 0).toLocaleString('id-ID')}`;
+    }
+
+    // =========================================================================
+    // KONFIGURASI DEFAULT
+    // =========================================================================
+    const DEFAULT_ADMIN_PIN = '202688';
+
+    const DEFAULT_PAYMENT_CONFIG = {
+      bankName: 'DANA & QRIS Sukaregang Discovery',
+      accountPhone: '+62 821-2646-8980',
+      accountHolder: 'Alya (Pengelola Sukaregang Discovery)',
+      extraLocationFee: 50000
+    };
+
+    const DEFAULT_WORKSHOP_ADMIN = {
+      name: 'Rifki',
+      phone: '+62 838-5128-4143',
+      waNumber: '6283851284143'
+    };
+
+    const DEFAULT_UMKM_ADMIN = {
+      name: 'Alya',
+      phone: '+62 821-2646-8980',
+      waNumber: '6282126468980'
+    };
+
+    // POP-UP IKLAN BERBASIS FOTO (PRODUK, WORKSHOP, PROMO, TOUR GUIDE) — EDITABLE DI ADMIN
+    const DEFAULT_PROMO_AD = {
+      enabled: true,
+      badge: 'DISKON AKHIR TAHUN 20%',
+      title: 'Festival Kulit Sukaregang 2026: Promo Workshop, Produk & Tour Guide!',
+      subtitle: 'Abadikan momen belajar menyamak & membuat kerajinan kulit asli bersama maestro Garut serta berburu jaket DOMUSA & sepatu SYAKIRA LEATHER.',
+      heroPhoto: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80',
+      productAdTitle: 'Koleksi Kulit DOMUSA & SYAKIRA',
+      productAdDesc: 'Jaket kulit domba Garut & sepatu pantofel/tutong kulit asli siap dikirim ke seluruh Indonesia.',
+      productPhoto: 'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=600&q=80',
+      workshopAdTitle: 'Kelas Workshop & Seminar UMKM',
+      workshopAdDesc: 'Praktik craft kulit & seminar jualan Shopee/TikTok bersama narasumber berpengalaman.',
+      workshopPhoto: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80',
+      guideAdTitle: 'Pengalaman Bersama Tour Guide',
+      guideAdDesc: 'Didampingi Rifa, Rizal & Alya dari titik penjemputan langsung ke pabrik penyamakan asli.',
+      guidePhoto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+      ctaText: 'Lihat Paket & Klaim Promo'
+    };
+
+    const INITIAL_PRODUCTS = [
+      {
+        id: 'domusa-j01',
+        name: 'DOMUSA LEATHER — Jaket Kulit Pria Seri 01',
+        storeName: 'DOMUSA LEATHER',
+        category: 'Jaket Kulit Pria',
+        price: 'Rp 1.550.000',
+        material: '100% Kulit Domba Garut Kualitas Super (Lentur & Lembut)',
+        shopeeUrl: 'https://s.shopee.co.id/80E2niBnMW',
+        image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80',
+        fallbackUrl: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'domusa-j02',
+        name: 'DOMUSA LEATHER — Jaket Kulit Pria Seri 02',
+        storeName: 'DOMUSA LEATHER',
+        category: 'Jaket Kulit Pria',
+        price: 'Rp 1.625.000',
+        material: 'Kulit Domba Asli Garut Model Cafe Racer Vintage Cognac',
+        shopeeUrl: 'https://s.shopee.co.id/Lobfj6Siq',
+        image: 'https://images.unsplash.com/photo-1520975916090-3105956dac38?auto=format&fit=crop&w=700&q=80',
+        fallbackUrl: 'https://images.unsplash.com/photo-1520975916090-3105956dac38?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'domusa-j03',
+        name: 'DOMUSA LEATHER — Jaket Kulit Pria Seri 03',
+        storeName: 'DOMUSA LEATHER',
+        category: 'Jaket Kulit Pria',
+        price: 'Rp 1.480.000',
+        material: 'Kulit Domba Garut Desain Bomber Kasual dengan Resleting YKK',
+        shopeeUrl: 'https://s.shopee.co.id/3g53dvE9i5',
+        image: 'https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=700&q=80',
+        fallbackUrl: 'https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'domusa-j04',
+        name: 'DOMUSA LEATHER — Jaket Kulit Pria Seri 04',
+        storeName: 'DOMUSA LEATHER',
+        category: 'Jaket Kulit Pria',
+        price: 'Rp 1.700.000',
+        material: 'Kulit Domba Garut Biker Eksklusif Double Collar Elegan',
+        shopeeUrl: 'https://s.shopee.co.id/1BNifMij3r',
+        image: 'https://images.unsplash.com/photo-1509551388413-e18d0ac5d495?auto=format&fit=crop&w=700&q=80',
+        fallbackUrl: 'https://images.unsplash.com/photo-1509551388413-e18d0ac5d495?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'domusa-j05',
+        name: 'DOMUSA LEATHER — Jaket Kulit Pria Seri 05',
+        storeName: 'DOMUSA LEATHER',
+        category: 'Jaket Kulit Pria',
+        price: 'Rp 1.590.000',
+        material: 'Kulit Domba Asli Garut Finishing Nappa Halus Tahan Angin',
+        shopeeUrl: 'https://s.shopee.co.id/AUvNmalWKE',
+        image: 'https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=700&q=80',
+        fallbackUrl: 'https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'syakira-s01',
+        name: 'SYAKIRA LEATHER — Sepatu Kantor Pria Kulit Asli Garut Premium',
+        storeName: 'SYAKIRA LEATHER',
+        category: 'Sepatu Pria & Wanita',
+        price: 'Rp 450.000',
+        material: 'Kulit Sapi Asli Garut Full Grain, Sol TPR Nyaman & Awet',
+        shopeeUrl: 'https://shopee.co.id/spatu-kantor-pria-kulit-asli-spatu-kantor-kulit-asli-garut-spatu-kulit-premium-spatu-trendi-spatu-pria-terbaik-i.31871696.21107075521?extraParams=%7B%22display_model_id%22%3A154671686538%2C%22model_selection_logic%22%3A3%7D&image_ids=48e0e5eba376341b2b65b3a967fc98ec',
+        image: 'https://down-id.img.susercontent.com/file/48e0e5eba376341b2b65b3a967fc98ec',
+        fallbackUrl: 'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'syakira-s02',
+        name: 'SYAKIRA LEATHER — Sepatu Kantor Pria Kulit Asli Trendi',
+        storeName: 'SYAKIRA LEATHER',
+        category: 'Sepatu Pria & Wanita',
+        price: 'Rp 425.000',
+        material: 'Kulit Sapi Asli Finishing Polish Elegan, Desain Modern Formal',
+        shopeeUrl: 'https://shopee.co.id/spatu-kantor-pria-kulit-asli-spatu-kantor-kulit-asli-garut-spatu-kulit-premium-spatu-trendi-i.31871696.17570655007?extraParams=%7B%22display_model_id%22%3A210303027874%2C%22model_selection_logic%22%3A3%7D&image_ids=9bd65f7629bc46773a57dcf21b6653bb',
+        image: 'https://down-id.img.susercontent.com/file/9bd65f7629bc46773a57dcf21b6653bb',
+        fallbackUrl: 'https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'syakira-s03',
+        name: 'SYAKIRA LEATHER — Sepatu Kulit PDH Resleting Kantor Premium',
+        storeName: 'SYAKIRA LEATHER',
+        category: 'Sepatu Pria & Wanita',
+        price: 'Rp 380.000',
+        material: 'Kulit Sapi Kilap Garut dengan Side Zipper Praktis & Kokoh',
+        shopeeUrl: 'https://shopee.co.id/spatu-kulit-PDH-spatu-PDH-sepatu-kulit-asli-spatu-kantor-spatu-PDH-resleting-spatu-kulit-kantor-spatu-berkualitas-spatu-Pdh-premium-i.31871696.21771225921?extraParams=%7B%22display_model_id%22%3A203723070717%2C%22model_selection_logic%22%3A3%7D&image_ids=sg-11134201-23010-02frperlu9lv40',
+        image: 'https://down-id.img.susercontent.com/file/sg-11134201-23010-02frperlu9lv40',
+        fallbackUrl: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'syakira-s04',
+        name: 'SYAKIRA LEATHER — Sepatu Tutong Wanita Kulit Asli Modern',
+        storeName: 'SYAKIRA LEATHER',
+        category: 'Sepatu Pria & Wanita',
+        price: 'Rp 320.000',
+        material: '100% Kulit Domba Halus Ringan, Insole Empuk Khas Sukaregang',
+        shopeeUrl: 'https://shopee.co.id/Bisa-COD-tutong-wanita-kulit-asli-tutong-spatu-kulit-asli-garut-Tutong-wanita-kulit-asli-sukaregang-garut-tutong-wanita-modern-i.31871696.55904010791?extraParams=%7B%22display_model_id%22%3A415380175731%2C%22model_selection_logic%22%3A3%7D&image_ids=id-11134207-8224v-mixvbfn06fid06',
+        image: 'https://down-id.img.susercontent.com/file/id-11134207-8224v-mixvbfn06fid06',
+        fallbackUrl: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'syakira-s05',
+        name: 'SYAKIRA LEATHER — Sepatu Bustong / Tutong Kulit Asli Sukaregang',
+        storeName: 'SYAKIRA LEATHER',
+        category: 'Sepatu Pria & Wanita',
+        price: 'Rp 295.000',
+        material: 'Kulit Sapi Asli Garut Pilihan, Model Slop Mule Nyaman Harian',
+        shopeeUrl: 'https://shopee.co.id/tutong-kulit-spatu-bustong-kulit-spatu-tutong-kulit-adli-garut-spatu-kulit-sukaregang-garut-i.31871696.7962327889?extraParams=%7B%22display_model_id%22%3A168059918898%2C%22model_selection_logic%22%3A3%7D&image_ids=5aa84e58446a8b9a5fb4fc0813cb2ab2',
+        image: 'https://down-id.img.susercontent.com/file/5aa84e58446a8b9a5fb4fc0813cb2ab2',
+        fallbackUrl: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'syakira-s06',
+        name: 'SYAKIRA LEATHER — Sepatu Tutong Wanita Hak 3 cm Kulit Asli Garut',
+        storeName: 'SYAKIRA LEATHER',
+        category: 'Sepatu Pria & Wanita',
+        price: 'Rp 350.000',
+        material: 'Kulit Asli Garut Premium dengan Hak Block 3 cm Elegan',
+        shopeeUrl: 'https://shopee.co.id/sepatu-wanita-tutong-kulit-asli-wanita-Tutong-kulit-asli-Garut-sepatu-wanita-hak-3-cm-sepatu-tutong-hak-3-cm-kulit-asli-garut-i.31871696.28420474681?extraParams=%7B%22display_model_id%22%3A227142118511%2C%22model_selection_logic%22%3A3%7D&image_ids=id-11134207-7rash-m3oq1tdtr7o07b',
+        image: 'https://down-id.img.susercontent.com/file/id-11134207-7rash-m3oq1tdtr7o07b',
+        fallbackUrl: 'https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=700&q=80'
+      }
+    ];
+
+    const DEFAULT_DESTINATIONS = [
+      {
+        id: 'dest-01',
+        name: 'Pabrik Jaket Kulit Sukaregang (Lokasi 1)',
+        category: 'Pabrik Jaket',
+        address: 'Kawasan Sentra Industri Kulit Sukaregang, Garut',
+        googleMapsUrl: 'https://share.google/RCicroMVSMoVYJGgX',
+        coordinates: [-7.2155, 107.9152],
+        description: 'Pusat pembuatan dan perakitan jaket kulit domba dan sapi dengan teknik penjahitan presisi khas pengrajin Sukaregang.',
+        image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'dest-02',
+        name: 'Pabrik Pengolahan & Penyamakan Kulit Sukaregang',
+        category: 'Pengolahan Bahan',
+        address: 'Sentra Penyamakan Kulit Sukaregang, Garut',
+        googleMapsUrl: 'https://share.google/Fb4vrvYh7U5cz42GG',
+        coordinates: [-7.2138, 107.9168],
+        description: 'Tempat proses penyamakan bahan kulit mentah menjadi lembaran kulit berkualitas siap produksi untuk jaket dan sepatu.',
+        image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'dest-03',
+        name: 'Pabrik CV. Surya Wahana Leather Garut',
+        category: 'Pabrik & Pusat Kulit',
+        address: 'Jl. Ahmad Yani No. 300, Sukaregang, Garut',
+        googleMapsUrl: 'https://share.google/S1VtJAaSsyFYHVytt',
+        coordinates: [-7.2162, 107.9135],
+        description: 'Produsen ternama dengan fasilitas produksi jaket kulit skala besar dan pilihan model kulit terlengkap di Garut.',
+        image: 'https://images.unsplash.com/photo-1521223890158-f9f7c3d5d504?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'dest-04',
+        name: 'Pusat Belanja Piazza Firenze Garut',
+        category: 'Pusat Belanja & Galeri',
+        address: 'Kawasan Wisata Belanja Kulit Sukaregang, Garut',
+        googleMapsUrl: 'https://share.google/vnpHQghYBrMhmtpcs',
+        coordinates: [-7.2140, 107.9142],
+        description: 'Kawasan belanja modern dengan konsep arsitektur elegan yang menyajikan ragam kerajinan kulit premium karya lokal.',
+        image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'dest-05',
+        name: 'Galeri DOMUSA LEATHER & Showroom SYAKIRA LEATHER',
+        category: 'Mitra Toko Resmi',
+        address: 'Jl. Gagak Lumayung, Sentra Kulit Sukaregang, Garut',
+        googleMapsUrl: 'https://maps.google.com/?q=Sentra+Kerajinan+Kulit+Sukaregang+Garut',
+        coordinates: [-7.2149, 107.9158],
+        description: 'Pusat belanja resmi jaket kulit pria DOMUSA LEATHER serta sepatu kulit pria dan wanita berkualitas dari SYAKIRA LEATHER.',
+        image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=80'
+      }
+    ];
+
+    // WORKSHOP & SEMINAR (SEMUA HARGA >= Rp 480.000, SEMINAR UMKM Rp 950.000, ADA NARSUM & TEMPAT/GEDUNG/AULA)
+    const DEFAULT_WORKSHOPS = [
+      {
+        id: 'ws-1',
+        title: 'Workshop Pemula: Gantungan Kunci & Dompet Koin Kulit Asli',
+        category: 'Workshop Craft',
+        priceNum: 480000,
+        price: 'Rp 480.000 / Peserta',
+        scheduleDays: 'Setiap Sabtu & Minggu',
+        scheduleHours: '09.00 – 12.00 WIB',
+        speaker: 'Kang H. Dadan Ramdani (Pengrajin Senior Sukaregang)',
+        venue: 'Aula Sentra Kerajinan Kulit Sukaregang Lt. 2, Jl. Gagak Lumayung No. 18, Garut',
+        description: 'Belajar teknik pola dasar, memotong kulit domba Garut, pelubangan manual, serta jahitan tangan pelana (saddle stitch). Bawa pulang hasil karya kulit asli sendiri.',
+        timeline: [
+          '09.00 - 09.30 WIB: Registrasi peserta & pengenalan alat jahit kulit',
+          '09.30 - 10.30 WIB: Pembuatan pola & pemotongan kulit domba Garut',
+          '10.30 - 11.45 WIB: Praktik jahit tangan (Saddle Stitch) & finishing tepi',
+          '11.45 - 12.00 WIB: Evaluasi karya, E-Sertifikat & foto bersama'
+        ]
+      },
+      {
+        id: 'ws-2',
+        title: 'Workshop Menengah: Dompet Lipat Bifold Kulit Sapi Veg-Tan',
+        category: 'Workshop Craft',
+        priceNum: 580000,
+        price: 'Rp 580.000 / Peserta',
+        scheduleDays: 'Setiap Jumat & Minggu',
+        scheduleHours: '13.00 – 16.30 WIB',
+        speaker: 'Master Yogi Prasetyo (Ahli Veg-Tan & Saddle Stitch Garut)',
+        venue: 'Gedung Workshop & Galeri Piazza Firenze Sukaregang, Garut',
+        description: 'Mempelajari konstruksi saku kartu, teknik beveling pinggir kulit, dan burnishing tepi kulit sapi menggunakan lilin lebah alami khas Garut.',
+        timeline: [
+          '13.00 - 13.30 WIB: Seleksi lembaran kulit sapi Veg-Tan Grade A',
+          '13.30 - 14.45 WIB: Perakitan saku kartu, skiving & beveling pinggir',
+          '14.45 - 16.00 WIB: Penjahitan rapi & burnishing lilin lebah alami',
+          '16.00 - 16.30 WIB: Quality check, pengemasan kotak eksklusif & E-Sertifikat'
+        ]
+      },
+      {
+        id: 'ws-3',
+        title: 'Seminar Pengenalan Kulit & Pembuatan Sepatu serta Jaket Kulit',
+        category: 'Seminar Narasumber',
+        priceNum: 680000,
+        price: 'Rp 680.000 / Peserta',
+        scheduleDays: 'Setiap Rabu & Sabtu',
+        scheduleHours: '09.00 – 14.00 WIB',
+        speaker: 'H. Ujang Suryaman & Ibu Hj. Ratna (Maestro Sepatu & Jaket Kulit Garut)',
+        venue: 'Gedung Serbaguna Koperasi Kulit Sukaregang (KOPKUL), Jl. Ahmad Yani, Garut',
+        description: 'Seminar langsung bersama narasumber ahli mengenal perbedaan kulit domba, sapi, kerbau, demonstrasi perakitan jaket kulit & teknik pembuatan sepatu kulit Sukaregang.',
+        timeline: [
+          '09.00 - 10.15 WIB: Seminar Pengenalan Kulit Domba, Sapi & Kerbau + Uji Keaslian',
+          '10.15 - 11.45 WIB: Demo Langsung Pembuatan Pola & Perakitan Jaket Kulit bersama Narasumber',
+          '11.45 - 12.30 WIB: Istirahat & Tur Galeri Sentra Sukaregang',
+          '12.30 - 13.45 WIB: Sesi Pembuatan Sepatu Kulit (Lasting & Jahit Sol) + Tanya Jawab',
+          '13.45 - 14.00 WIB: Penyerahan sertifikat & konsultasi produk'
+        ]
+      },
+      {
+        id: 'ws-4',
+        title: 'Seminar UMKM Pemasaran Online: Jualan Produk Kulit di Shopee & TikTok',
+        category: 'Seminar UMKM Digital',
+        priceNum: 950000,
+        price: 'Rp 950.000 / Peserta',
+        scheduleDays: 'Setiap Selasa & Kamis',
+        scheduleHours: '13.00 – 16.30 WIB',
+        speaker: 'Alya Alifia & Tim Top Seller Digital UMKM Garut',
+        venue: 'Aula Bisnis Digital Gedung Kreatif Sukaregang, Garut',
+        description: 'Pelatihan khusus pelaku UMKM & pemula memasarkan produk kulit di Shopee (optimasi kata kunci, foto, iklan) dan TikTok Shop (konten video & Live Streaming).',
+        timeline: [
+          '13.00 - 14.00 WIB: Optimasi Toko Shopee (Riset Kata Kunci, Dekorasi Toko & Shopee Ads)',
+          '14.00 - 15.00 WIB: Strategi TikTok Shop & Teknik Live Streaming Produk Kulit',
+          '15.00 - 15.20 WIB: Coffee Break & Diskusi UMKM',
+          '15.20 - 16.15 WIB: Praktik Pembuatan Konten Video Pendek & Program Affiliate',
+          '16.15 - 16.30 WIB: Sesi Tanya Jawab & Modul Digital'
+        ]
+      }
+    ];
+
+    const DEFAULT_TOUR_GUIDES = [
+      {
+        id: 'guide-rifa',
+        name: 'Rifa',
+        gender: 'Laki-laki (Cowok)',
+        role: 'Pemandu Lapangan & Edukator Kerajinan Kulit',
+        phone: '+62 812-2056-9575',
+        waNumber: '6281220569575',
+        scheduleDays: 'Senin, Selasa, Rabu, Kamis & Sabtu',
+        scheduleHours: '08.00 – 16.00 WIB',
+        meetingPoint: 'Gerbang Sentra Kulit Sukaregang (Jl. Gagak Lumayung) / Penjemputan Alamat Tamu',
+        priceSingle: 350000,
+        priceGroup4Plus: 200000,
+        experience: '5 Tahun Pemandu Resmi Sentra Sukaregang',
+        specialty: 'Rute Pabrik Penyamakan, Galeri DOMUSA LEATHER & Showroom SYAKIRA LEATHER',
+        image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 'guide-rizal',
+        name: 'Rizal',
+        gender: 'Laki-laki (Cowok)',
+        role: 'Pemandu Senior Rute Pabrik Jaket & Penyamakan',
+        phone: '+62 851-5059-1968',
+        waNumber: '6285150591968',
+        scheduleDays: 'Selasa, Jumat, Sabtu & Minggu',
+        scheduleHours: '08.30 – 17.00 WIB',
+        meetingPoint: 'Area Parkir Piazza Firenze / Penjemputan Stasiun & Hotel Garut',
+        priceSingle: 350000,
+        priceGroup4Plus: 200000,
+        experience: '6 Tahun Berpengalaman di Sentra Sukaregang',
+        specialty: 'Eksplorasi Pabrik Jaket Sukaregang, CV. Surya Wahana & Custom Fitting',
+        image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80'
+      },
+      {
+        id: 'guide-alya',
+        name: 'Alya',
+        gender: 'Perempuan (Cewek)',
+        role: 'Pemandu Belanja & Kurasi Produk Kulit',
+        phone: '+62 821-2646-8980',
+        waNumber: '6282126468980',
+        scheduleDays: 'Senin, Rabu, Jumat, Sabtu & Minggu',
+        scheduleHours: '09.00 – 16.30 WIB',
+        meetingPoint: 'Showroom SYAKIRA LEATHER / Penjemputan Alamat Wilayah Garut Kota',
+        priceSingle: 350000,
+        priceGroup4Plus: 200000,
+        experience: '4 Tahun Spesialis Wisata Belanja Garut',
+        specialty: 'Piazza Firenze, Koleksi Sepatu SYAKIRA LEATHER & Kuliner Garut',
+        image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80'
+      }
+    ];
+
+    const DEFAULT_CONTENT = {
+      heroTitle: 'Warisan Seni & Kemewahan Kulit Asli Sukaregang Garut',
+      heroSubtitle: 'Sentra kerajinan kulit legendaris sejak 1920-an dan Warisan Budaya Tak Benda (WBTB) Jawa Barat 2025. Jelajahi sejarah, belanja produk resmi DOMUSA LEATHER & SYAKIRA LEATHER, ikuti workshop UMKM, serta bergabung sebagai Mitra UMKM.',
+      heroTitleEn: 'Heritage Craft & Authentic Leather of Sukaregang Garut',
+      heroSubtitleEn: 'Legendary leather craft center since the 1920s and West Java Intangible Cultural Heritage (WBTB) 2025. Explore history, shop official DOMUSA LEATHER & SYAKIRA LEATHER goods, join workshops, or partner as an MSME.',
+      historyIntro: 'Sukaregang di Kecamatan Garut Kota, Kabupaten Garut, dikenal sebagai pusat industri penyamakan dan kerajinan kulit yang berkembang sejak era kolonial Belanda pada awal abad ke-20 (sekitar tahun 1920-an). Kawasan ini berawal dari usaha penyamakan sederhana dan pembuatan barang fungsional hingga menjadi sentra wisata belanja serta Warisan Budaya Tak Benda (WBTB) Jawa Barat yang ditetapkan pada Januari 2025.',
+      historyIntroEn: 'Sukaregang in Garut Kota District, Garut Regency, is renowned as a leather tanning and craft center dating back to the Dutch colonial era in the early 20th century (around the 1920s). Starting from simple tanning and functional goods, it grew into a shopping destination and was officially designated as West Java Intangible Cultural Heritage (WBTB) in January 2025.'
+    };
+
+    // =========================================================================
+    // KOMPONEN HALAMAN MANDIRI
+    // =========================================================================
+
+    function LandingPage({ onNavigate, appContent, lang }) {
+      return (
+        <div className="w-full flex-1 flex flex-col bg-[#FAF6F0] animate-fadeIn">
+          <section className="relative overflow-hidden bg-gradient-to-b from-[#2B1A10] to-[#422415] text-[#FAF6F0] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b-4 border-[#C89656]">
+            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#DFB15B_1px,transparent_1px)] [background-size:24px_24px]"></div>
+            <div className="relative max-w-5xl mx-auto text-center space-y-6">
+              <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-[#DFB15B]/20 border border-[#DFB15B]/50 text-[#DFB15B] text-xs font-bold tracking-widest uppercase">
+                <Icon name="award" className="w-3.5 h-3.5" />
+                <span>{TRANSLATIONS[lang].hero_badge}</span>
+              </div>
+              <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-wide drop-shadow-md">
+                {lang === 'en' ? appContent.heroTitleEn : appContent.heroTitle}
+              </h1>
+              <p className="max-w-3xl mx-auto text-sm sm:text-lg text-[#FAF6F0]/90 leading-relaxed font-sans">
+                {lang === 'en' ? appContent.heroSubtitleEn : appContent.heroSubtitle}
+              </p>
+              <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button
+                  onClick={() => onNavigate('login')}
+                  className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#C89656] to-[#A05D3B] hover:from-[#DFB15B] hover:to-[#6B3E26] text-white font-bold text-base shadow-xl transition-all transform hover:-translate-y-0.5 flex items-center justify-center space-x-2"
+                >
+                  <span>{TRANSLATIONS[lang].login_btn}</span>
+                  <Icon name="arrow-right" className="w-5 h-5" />
+                </button>
+                <a href="#tentang-aplikasi" className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#FAF6F0] font-bold text-base border border-[#C89656]/50 transition">
+                  {TRANSLATIONS[lang].about_btn}
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <section id="tentang-aplikasi" className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+            <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+              <span className="text-xs font-bold tracking-widest uppercase text-[#C89656]">{TRANSLATIONS[lang].about_btn}</span>
+              <h2 className="font-serif text-2xl sm:text-4xl font-bold text-[#2B1A10]">
+                {lang === 'en' ? 'Tourism, Craft Education & MSME Ecosystem' : 'Ekosistem Edukasi, Wisata & Bisnis Kulit Garut'}
+              </h2>
+              <div className="w-24 h-1 bg-[#C89656] mx-auto rounded-full"></div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[
+                { icon: 'book-open', title: lang === 'en' ? 'History & OSS Guide' : 'Sejarah & Legalitas OSS', desc: lang === 'en' ? 'WBTB 2025 chronicle, genuine leather care, and OSS/NIB factory licensing guide.' : 'Riwayat WBTB 2025, jenis kulit, perawatan, serta panduan izin usaha NIB/OSS.' },
+                { icon: 'shopping-bag', title: 'DOMUSA & SYAKIRA LEATHER', desc: lang === 'en' ? 'Official shops with separate branding for sheep leather jackets and cowhide shoes.' : 'Dua gerai berlogo resmi: Jaket DOMUSA LEATHER & Sepatu SYAKIRA LEATHER.' },
+                { icon: 'hammer', title: lang === 'en' ? 'Workshops & Membership' : 'Workshop & Membership', desc: lang === 'en' ? 'Craft classes & Shopee/TikTok seminars with speakers, venues, and 3 Membership passes.' : 'Kelas craft & seminar Shopee/TikTok lengkap dengan narasumber, aula & Membership.' },
+                { icon: 'store', title: lang === 'en' ? 'MSME Partner & Guides' : 'Mitra UMKM & Tour Guide', desc: lang === 'en' ? '20% commission MSME partner registration and local guides with pick-up service.' : 'Daftar Mitra UMKM komisi 20% dan Tour Guide berjadwal lengkap titik penjemputan.' }
+              ].map((item, idx) => (
+                <div key={idx} className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-3">
+                  <div className="w-12 h-12 rounded-xl bg-[#6B3E26] text-[#DFB15B] flex items-center justify-center shadow">
+                    <Icon name={item.icon} className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-serif text-lg font-bold text-[#2B1A10]">{item.title}</h3>
+                  <p className="text-xs text-gray-600 leading-relaxed">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <footer className="mt-auto bg-[#1F1815] text-[#FAF6F0]/80 py-10 px-4 border-t border-[#C89656]/30">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+              <BrandLogo size="sm" showText={true} lightText={true} />
+              <p>© 2026 Sukaregang Discovery • Sentra Kerajinan Kulit Garut, Jawa Barat</p>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    // HALAMAN LOGIN PENGGUNA — PORTAL ADMIN DITEMPATKAN TEPAT DI SINI SESUAI SCREENSHOT PENGGUNA!
+    function UserLoginPage({ onLogin, onNavigate, lang }) {
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+      const [error, setError] = useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!email.trim() || !email.includes('@')) {
+          setError(lang === 'en' ? 'Please enter a valid email address.' : 'Mohon masukkan alamat email yang valid.');
+          return;
+        }
+        if (!password || password.length < 4) {
+          setError(lang === 'en' ? 'Password must be at least 4 characters.' : 'Kata sandi minimal 4 karakter.');
+          return;
+        }
+
+        const user = {
+          name: email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+          email: email.trim(),
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+          role: 'user',
+          joinedDate: new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+        };
+        onLogin(user);
+      };
+
+      return (
+        <div className="min-h-[85vh] flex items-center justify-center p-4 bg-[#FAF6F0] animate-fadeIn">
+          <div className="w-full max-w-md bg-[#FFFDF9] rounded-3xl p-8 border-stitched shadow-2xl space-y-6">
+            <div className="text-center space-y-2">
+              <div className="flex justify-center mb-2">
+                <BrandLogo size="lg" showText={false} />
+              </div>
+              <h2 className="font-serif text-2xl font-bold text-[#2B1A10]">Login Sukaregang Discovery</h2>
+              <p className="text-xs text-gray-600">
+                {lang === 'en' ? 'Sign in to access tourism, leather shops, workshops & guides' : 'Masuk untuk mengakses seluruh layanan wisata, edukasi, workshop, dan katalog kulit Garut'}
+              </p>
+            </div>
+
+            {error && <div className="p-3 bg-red-100 border border-red-300 text-red-700 text-xs rounded-xl font-medium">{error}</div>}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-[#6B3E26] mb-1">Alamat Email</label>
+                <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="nama@email.com" className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B3E26]" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-[#6B3E26] mb-1">Kata Sandi</label>
+                <input type="password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Minimal 4 karakter" className="w-full p-3 rounded-xl bg-[#FAF6F0] border border-[#C89656]/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B3E26]" />
+              </div>
+              <button type="submit" className="w-full py-3.5 rounded-xl bg-[#6B3E26] hover:bg-[#2B1A10] text-white font-bold text-sm shadow-md transition">
+                Login
+              </button>
+            </form>
+
+            {/* TAUTAN PORTAL ADMIN DITARUH TEPAT DI SINI (DI BAWAH FORM LOGIN) */}
+            <div className="pt-4 border-t border-[#C89656]/20 flex items-center justify-between text-xs">
+              <button type="button" onClick={() => onNavigate('landing')} className="text-gray-500 hover:text-black font-medium">
+                ← Kembali ke Beranda
+              </button>
+              <button type="button" onClick={() => onNavigate('admin_pin')} className="text-[#6B3E26] hover:underline font-bold flex items-center space-x-1">
+                <Icon name="lock" className="w-3.5 h-3.5" />
+                <span>Portal Admin</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // PORTAL ADMIN PAKAI PIN RAHASIA
+    function AdminPinPortal({ adminPin, onSuccess, onCancel }) {
+      const [pinInput, setPinInput] = useState('');
+      const [error, setError] = useState('');
+
+      const handlePinSubmit = (e) => {
+        e.preventDefault();
+        if (pinInput.trim() === adminPin) {
+          onSuccess({
+            name: 'Administrator Sukaregang',
+            email: 'admin@sukaregangdiscovery.id',
+            avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=300&q=80',
+            role: 'admin',
+            joinedDate: 'Januari 2026'
+          });
+        } else {
+          setError('PIN Rahasia salah! Akses ditolak.');
+          setPinInput('');
+        }
+      };
+
+      return (
+        <div className="min-h-[85vh] flex items-center justify-center p-4 bg-[#2B1A10] animate-fadeIn">
+          <div className="w-full max-w-sm bg-[#FFFDF9] rounded-3xl p-8 border-2 border-[#DFB15B] shadow-2xl space-y-6 text-center">
+            <div className="space-y-2">
+              <div className="w-16 h-16 bg-[#2B1A10] text-[#DFB15B] rounded-2xl mx-auto flex items-center justify-center shadow-lg">
+                <Icon name="lock" className="w-8 h-8" />
+              </div>
+              <h2 className="font-serif text-2xl font-bold text-[#2B1A10]">Portal Admin (PIN Rahasia)</h2>
+              <p className="text-xs text-gray-600">Masukkan PIN Rahasia Pengelola untuk membuka Dashboard Admin</p>
+            </div>
+            {error && <div className="p-3 bg-red-100 border border-red-300 text-red-700 text-xs rounded-xl font-bold">{error}</div>}
+            <form onSubmit={handlePinSubmit} className="space-y-4">
+              <input type="password" inputMode="numeric" required autoFocus value={pinInput} onChange={e => setPinInput(e.target.value)} placeholder="••••••" className="w-full p-4 rounded-xl bg-[#FAF6F0] border-2 border-[#C89656] text-center text-2xl font-mono tracking-[0.5em] font-bold text-[#2B1A10]" />
+              <button type="submit" className="w-full py-3.5 rounded-xl bg-[#2B1A10] hover:bg-[#6B3E26] text-[#DFB15B] font-bold text-sm shadow-md transition">
+                Masuk Dashboard Admin
+              </button>
+            </form>
+            <button type="button" onClick={onCancel} className="text-xs text-gray-500 hover:text-black font-semibold">← Kembali</button>
+          </div>
+        </div>
+      );
+    }
+
+    // DASHBOARD ADMIN LENGKAP (PERSETUJUAN TRANSAKSI, MITRA UMKM & MONETISASI, MEMBERSHIP 3 PAKET, IKLAN FOTO, WORKSHOP >=480K, GUIDE, PRODUK, PIN)
+    function AdminDashboard({
+      orders, onApproveOrder, onRejectOrder,
+      membershipRequests, onApproveMembership, onRejectMembership,
+      umkmSubmissions, onApproveAndPublishUmkm, onRejectUmkm,
+      promoAd, onSavePromoAd,
+      appContent, onSaveContent,
+      products, onSaveProduct, onDeleteProduct,
+      guides, onSaveGuides,
+      workshops, onSaveWorkshops,
+      workshopAdmin, onSaveWorkshopAdmin,
+      umkmAdmin, onSaveUmkmAdmin,
+      paymentConfig, onSavePaymentConfig,
+      adminPin, onSaveAdminPin,
+      onNavigate, onLogout
+    }) {
+      const [adminTab, setAdminTab] = useState('orders'); // 'orders', 'umkm', 'promo', 'products', 'guides', 'workshops', 'editor'
+
+      // Promo Photo Ad State
+      const [adState, setAdState] = useState(promoAd);
+
+      // Produk Form (Tanpa input URL image manual)
+      const [pName, setPName] = useState('');
+      const [pStoreName, setPStoreName] = useState('DOMUSA LEATHER');
+      const [pCategory, setPCategory] = useState('Jaket Kulit Pria');
+      const [pPrice, setPPrice] = useState('Rp 1.500.000');
+      const [pMaterial, setPMaterial] = useState('100% Kulit Asli Garut');
+      const [pShopee, setPShopee] = useState('');
+      const [editingProductId, setEditingProductId] = useState(null);
+
+      // Tour Guide Form
+      const [editingGuideId, setEditingGuideId] = useState(null);
+      const [gName, setGName] = useState('');
+      const [gGender, setGGender] = useState('Laki-laki (Cowok)');
+      const [gPhone, setGPhone] = useState('');
+      const [gDays, setGDays] = useState('Senin – Sabtu');
+      const [gHours, setGHours] = useState('08.00 – 16.00 WIB');
+      const [gMeeting, setGMeeting] = useState('Gerbang Sentra Kulit Sukaregang');
+      const [gPriceSingle, setGPriceSingle] = useState(350000);
+      const [gPriceGroup, setGPriceGroup] = useState(200000);
+      const [gRole, setGRole] = useState('');
+
+      // Workshop Form (Min Rp 480.000)
+      const [editingWsId, setEditingWsId] = useState(null);
+      const [wTitle, setWTitle] = useState('');
+      const [wCategory, setWCategory] = useState('Workshop Craft');
+      const [wPriceNum, setWPriceNum] = useState(480000);
+      const [wDays, setWDays] = useState('Setiap Sabtu & Minggu');
+      const [wHours, setWHours] = useState('09.00 – 12.00 WIB');
+      const [wSpeaker, setWSpeaker] = useState('');
+      const [wVenue, setWVenue] = useState('');
+      const [wDesc, setWDesc] = useState('');
+      const [wTimelineText, setWTimelineText] = useState('');
+
+      // Content & Settings
+      const [editHeroTitle, setEditHeroTitle] = useState(appContent.heroTitle);
+      const [editHeroSubtitle, setEditHeroSubtitle] = useState(appContent.heroSubtitle);
+      const [editHistoryIntro, setEditHistoryIntro] = useState(appContent.historyIntro);
+      const [danaAcc, setDanaAcc] = useState(paymentConfig.accountPhone);
+      const [extraLocFee, setExtraLocFee] = useState(paymentConfig.extraLocationFee);
+      const [wsWaName, setWsWaName] = useState(workshopAdmin.name);
+      const [wsWaPhone, setWsWaPhone] = useState(workshopAdmin.phone);
+      const [umkmWaName, setUmkmWaName] = useState(umkmAdmin.name);
+      const [umkmWaPhone, setUmkmWaPhone] = useState(umkmAdmin.phone);
+      const [newPin, setNewPin] = useState(adminPin);
+
+      // Kalkulator Monetisasi Admin
+      const totalUmkmRegFee = umkmSubmissions.filter(u => u.status === 'Aktif').reduce((sum, u) => sum + (u.packagePriceNum || 0), 0);
+      const totalMembershipFee = membershipRequests.filter(m => m.status === 'Aktif (Disetujui)').reduce((sum, m) => sum + (m.priceNum || 0), 0);
+      const totalApprovedOrders = orders.filter(o => o.status.includes('Disetujui')).reduce((sum, o) => sum + (parseInt((o.totalPrice || '0').replace(/[^0-9]/g, '')) || 0), 0);
+      const estimated20PctCommission = Math.round(totalApprovedOrders * 0.2);
+
+      const handleAdPhotoUpload = (field, e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const r = new FileReader();
+          r.onloadend = () => setAdState(prev => ({ ...prev, [field]: r.result }));
+          r.readAsDataURL(file);
+        }
+      };
+
+      const pendingCount =
+        orders.filter(o => o.status === 'Menunggu Persetujuan Admin').length +
+        membershipRequests.filter(m => m.status === 'Menunggu Persetujuan Admin').length +
+        umkmSubmissions.filter(u => u.status === 'Menunggu Verifikasi').length;
+
+      return (
+        <div className="w-full flex-1 bg-[#FAF6F0] py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 animate-fadeIn">
+          <div className="bg-[#2B1A10] text-[#FAF6F0] rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-[#DFB15B]/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <span className="px-3 py-1 rounded-full bg-[#DFB15B]/20 text-[#DFB15B] text-xs font-bold uppercase mb-2 inline-block">Dashboard Administrator</span>
+              <h1 className="font-serif text-2xl sm:text-3xl font-bold">Kontrol Penuh Sukaregang Discovery</h1>
+              <p className="text-xs sm:text-sm text-gray-300">Verifikasi pembayaran, kelola Mitra UMKM (komisi 20%), membership, iklan foto, produk, tour guide & workshop</p>
+            </div>
+            <div className="flex items-center space-x-3">
+              <button onClick={() => onNavigate('beranda')} className="px-4 py-2 rounded-xl bg-[#C89656] text-white font-bold text-xs shadow">Lihat Beranda</button>
+              <button onClick={onLogout} className="px-4 py-2 rounded-xl bg-white/10 text-white font-bold text-xs border border-white/20">Keluar</button>
+            </div>
+          </div>
+
+          <div className="flex border-b border-[#C89656]/30 space-x-2 overflow-x-auto no-scrollbar">
+            {[
+              { id: 'orders', label: 'Persetujuan Transaksi & Member', count: pendingCount, icon: 'bell' },
+              { id: 'umkm', label: 'Pendaftaran Mitra UMKM & Monetisasi', count: umkmSubmissions.filter(u => u.status === 'Menunggu Verifikasi').length, icon: 'store' },
+              { id: 'promo', label: 'Edit Iklan Pop-up (Foto)', icon: 'tag' },
+              { id: 'products', label: 'Produk Toko', count: products.length, icon: 'shopping-bag' },
+              { id: 'guides', label: 'Tour Guide', count: guides.length, icon: 'compass' },
+              { id: 'workshops', label: 'Workshop & Narsum', count: workshops.length, icon: 'hammer' },
+              { id: 'editor', label: 'Konten, Rekening & PIN', icon: 'edit' }
+            ].map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setAdminTab(tab.id)}
+                className={`px-4 py-3 rounded-t-2xl font-bold text-xs transition flex items-center space-x-1.5 border-t-2 border-x-2 whitespace-nowrap ${adminTab === tab.id ? 'bg-[#FFFDF9] border-[#C89656] text-[#6B3E26]' : 'border-transparent text-gray-500 hover:text-[#6B3E26]'}`}
+              >
+                <Icon name={tab.icon} className="w-4 h-4" />
+                <span>{tab.label}</span>
+                {tab.count > 0 && <span className="px-2 py-0.5 rounded-full text-[10px] bg-red-600 text-white">{tab.count}</span>}
+              </button>
+            ))}
+          </div>
+
+          {/* TAB 1: VERIFIKASI ORDER & MEMBERSHIP */}
+          {adminTab === 'orders' && (
+            <div className="space-y-6">
+              <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-4">
+                <h2 className="font-serif text-xl font-bold text-[#2B1A10]">Daftar Pesanan Tour Guide & Workshop</h2>
+                {orders.length === 0 ? <p className="text-xs text-gray-500 text-center py-6">Belum ada pesanan masuk.</p> : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead>
+                        <tr className="bg-[#FAF6F0] border-b text-[#6B3E26] font-bold">
+                          <th className="p-3">ID & Jenis</th>
+                          <th className="p-3">Pemesan & WA</th>
+                          <th className="p-3">Detail & Hari / Tikum</th>
+                          <th className="p-3">Bayar & Ref</th>
+                          <th className="p-3">Total</th>
+                          <th className="p-3">Status</th>
+                          <th className="p-3">Persetujuan Admin</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y">
+                        {orders.map(o => (
+                          <tr key={o.id}>
+                            <td className="p-3"><div className="font-mono font-bold">{o.id}</div><div className="text-[10px]">{o.type}</div></td>
+                            <td className="p-3"><div className="font-bold">{o.customerName}</div><div className="text-green-700">{o.customerPhone}</div></td>
+                            <td className="p-3"><div className="font-semibold">{o.itemName}</div><div className="text-[10px] text-gray-500">{o.date} {o.pickupInfo ? `• Tikum: ${o.pickupInfo}` : ''}</div></td>
+                            <td className="p-3"><div>{o.paymentMethod}</div><div className="text-[10px] text-gray-500">Ref: {o.paymentRef}</div></td>
+                            <td className="p-3 font-black text-[#6B3E26]">{o.totalPrice}</td>
+                            <td className="p-3"><span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${o.status.includes('Disetujui') ? 'bg-green-100 text-green-800' : o.status.includes('Gagal') ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}`}>{o.status}</span></td>
+                            <td className="p-3 space-x-1 whitespace-nowrap">
+                              <button onClick={() => onApproveOrder(o.id)} className="px-2.5 py-1 bg-green-600 text-white rounded text-[10px] font-bold">Setujui</button>
+                              <button onClick={() => onRejectOrder(o.id)} className="px-2.5 py-1 bg-red-600 text-white rounded text-[10px] font-bold">Tolak</button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-4">
+                <h2 className="font-serif text-xl font-bold text-[#2B1A10]">Daftar Pendaftaran Membership Workshop (Basic Rp 30rb / Artisan Rp 99rb / Master Rp 299rb)</h2>
+                {membershipRequests.length === 0 ? <p className="text-xs text-gray-500 py-4 text-center">Belum ada pendaftaran membership.</p> : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {membershipRequests.map(m => (
+                      <div key={m.id} className="p-4 rounded-xl bg-[#FAF6F0] border flex justify-between items-center gap-3 text-xs">
+                        <div>
+                          <div className="font-bold text-[#2B1A10]">{m.name} • WA: {m.phone}</div>
+                          <div className="font-bold text-[#6B3E26]">{m.packageName} ({formatRupiah(m.priceNum)})</div>
+                          <div className="text-[10px] text-gray-500">{m.paymentMethod} • Ref: {m.paymentRef}</div>
+                          <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${m.status === 'Aktif (Disetujui)' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>{m.status}</span>
+                        </div>
+                        <div className="flex space-x-1">
+                          <button onClick={() => onApproveMembership(m.id)} className="px-3 py-1.5 bg-green-600 text-white rounded-lg font-bold text-[10px]">Setujui</button>
+                          <button onClick={() => onRejectMembership(m.id)} className="px-3 py-1.5 bg-red-600 text-white rounded-lg font-bold text-[10px]">Tolak</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: PENDAFTARAN MITRA UMKM & KALKULATOR MONETISASI */}
+          {adminTab === 'umkm' && (
+            <div className="space-y-6">
+              {/* Kalkulator Estimasi Pendapatan Monetisasi */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="bg-[#2B1A10] text-white p-5 rounded-2xl border border-[#DFB15B] space-y-1">
+                  <span className="text-[10px] uppercase text-[#DFB15B] font-bold">Total Biaya Daftar Mitra UMKM Aktif</span>
+                  <div className="font-serif text-2xl font-black">{formatRupiah(totalUmkmRegFee)}</div>
+                  <p className="text-[11px] text-gray-300">Dari paket Reguler (Rp 30rb), Terverifikasi (Rp 150rb), & Prioritas (Rp 350rb)</p>
+                </div>
+                <div className="bg-[#6B3E26] text-white p-5 rounded-2xl border border-[#DFB15B] space-y-1">
+                  <span className="text-[10px] uppercase text-[#DFB15B] font-bold">Estimasi Komisi 20% Transaksi</span>
+                  <div className="font-serif text-2xl font-black">{formatRupiah(estimated20PctCommission)}</div>
+                  <p className="text-[11px] text-gray-200">20% dari total transaksi layanan terverifikasi ({formatRupiah(totalApprovedOrders)})</p>
+                </div>
+                <div className="bg-[#FFFDF9] p-5 rounded-2xl border-stitched shadow-leather space-y-1">
+                  <span className="text-[10px] uppercase text-[#C89656] font-bold">Total Pendapatan Membership + Kemitraan</span>
+                  <div className="font-serif text-2xl font-black text-[#2B1A10]">{formatRupiah(totalUmkmRegFee + totalMembershipFee + estimated20PctCommission)}</div>
+                  <p className="text-[11px] text-gray-500">Akumulasi biaya pendaftaran member, UMKM & komisi 20%</p>
+                </div>
+              </div>
+
+              {/* Notifikasi Pengajuan Mitra UMKM */}
+              <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-4">
+                <h2 className="font-serif text-xl font-bold text-[#2B1A10]">Notifikasi & Verifikasi Pendaftaran Mitra UMKM</h2>
+                {umkmSubmissions.length === 0 ? (
+                  <p className="text-xs text-gray-500 text-center py-6">Belum ada pendaftaran Mitra UMKM baru.</p>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {umkmSubmissions.map(u => (
+                      <div key={u.id} className="p-4 rounded-2xl bg-[#FAF6F0] border border-[#C89656]/40 space-y-3 text-xs">
+                        <div className="flex space-x-3">
+                          <img src={u.photo} alt={u.shopName} className="w-20 h-20 rounded-xl object-cover border border-[#C89656]" />
+                          <div className="flex-1 space-y-1">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status === 'Aktif' ? 'bg-green-100 text-green-800' : u.status === 'Ditolak' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                              {u.status}
+                            </span>
+                            <h4 className="font-serif font-bold text-sm text-[#2B1A10]">{u.shopName}</h4>
+                            <p className="text-[11px] text-gray-600">Pemilik: {u.ownerName} • WA: {u.phone}</p>
+                            <p className="text-[11px] text-[#6B3E26] font-bold">{u.packageName} ({formatRupiah(u.packagePriceNum)}) • Komisi 20%</p>
+                          </div>
+                        </div>
+                        <div className="text-[11px] text-gray-600 space-y-0.5 border-t pt-2">
+                          <div><strong>Alamat:</strong> {u.address}</div>
+                          <div><strong>Kategori:</strong> {u.category} • <strong>Produk:</strong> {u.featuredProductName} ({u.featuredProductPrice})</div>
+                          <div><strong>Bayar:</strong> {u.paymentMethod} (Ref: {u.paymentRef})</div>
+                        </div>
+                        {u.status === 'Menunggu Verifikasi' && (
+                          <div className="flex space-x-2 pt-1">
+                            <button onClick={() => onApproveAndPublishUmkm(u.id)} className="flex-1 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl font-bold text-xs">
+                              Setujui & Tayangkan Produk
+                            </button>
+                            <button onClick={() => onRejectUmkm(u.id)} className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold text-xs">
+                              Tolak
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: EDIT IKLAN POP-UP BERBASIS FOTO */}
+          {adminTab === 'promo' && (
+            <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-4 max-w-4xl">
+              <h2 className="font-serif text-xl font-bold text-[#2B1A10]">Edit Pop-up Iklan Kreatif Berbasis Foto</h2>
+              <form
+                onSubmit={e => { e.preventDefault(); onSavePromoAd(adState); }}
+                className="space-y-4 text-xs"
+              >
+                <label className="flex items-center space-x-2 font-bold text-[#6B3E26]">
+                  <input type="checkbox" checked={adState.enabled} onChange={e => setAdState({ ...adState, enabled: e.target.checked })} />
+                  <span>Aktifkan Pop-up Iklan saat Beranda Dibuka</span>
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-bold mb-1">Badge Promo</label>
+                    <input type="text" value={adState.badge} onChange={e => setAdState({ ...adState, badge: e.target.value })} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  </div>
+                  <div>
+                    <label className="block font-bold mb-1">Judul Utama Pop-up</label>
+                    <input type="text" value={adState.title} onChange={e => setAdState({ ...adState, title: e.target.value })} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  </div>
+                </div>
+                <div>
+                  <label className="block font-bold mb-1">Unggah Foto Banner Utama Iklan</label>
+                  <input type="file" accept="image/*" onChange={e => handleAdPhotoUpload('heroPhoto', e)} className="text-xs" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="p-3 bg-[#FAF6F0] rounded-xl space-y-2 border">
+                    <img src={adState.productPhoto} className="w-full h-24 object-cover rounded-lg" />
+                    <label className="block font-bold">Foto Iklan Produk</label>
+                    <input type="file" accept="image/*" onChange={e => handleAdPhotoUpload('productPhoto', e)} className="w-full text-[10px]" />
+                    <input type="text" value={adState.productAdTitle} onChange={e => setAdState({ ...adState, productAdTitle: e.target.value })} className="w-full p-1.5 rounded border" />
+                  </div>
+                  <div className="p-3 bg-[#FAF6F0] rounded-xl space-y-2 border">
+                    <img src={adState.workshopPhoto} className="w-full h-24 object-cover rounded-lg" />
+                    <label className="block font-bold">Foto Iklan Workshop</label>
+                    <input type="file" accept="image/*" onChange={e => handleAdPhotoUpload('workshopPhoto', e)} className="w-full text-[10px]" />
+                    <input type="text" value={adState.workshopAdTitle} onChange={e => setAdState({ ...adState, workshopAdTitle: e.target.value })} className="w-full p-1.5 rounded border" />
+                  </div>
+                  <div className="p-3 bg-[#FAF6F0] rounded-xl space-y-2 border">
+                    <img src={adState.guidePhoto} className="w-full h-24 object-cover rounded-lg" />
+                    <label className="block font-bold">Foto Iklan Tour Guide</label>
+                    <input type="file" accept="image/*" onChange={e => handleAdPhotoUpload('guidePhoto', e)} className="w-full text-[10px]" />
+                    <input type="text" value={adState.guideAdTitle} onChange={e => setAdState({ ...adState, guideAdTitle: e.target.value })} className="w-full p-1.5 rounded border" />
+                  </div>
+                </div>
+                <button type="submit" className="px-6 py-3 bg-[#6B3E26] text-white rounded-xl font-bold">Simpan Perubahan Iklan</button>
+              </form>
+            </div>
+          )}
+
+          {/* TAB 4: PRODUK (TANPA INPUT IMAGE URL MANUAL) */}
+          {adminTab === 'products' && (
+            <div className="space-y-6">
+              <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-4">
+                <h2 className="font-serif text-xl font-bold text-[#2B1A10]">{editingProductId ? 'Edit Produk' : 'Tambah Produk (Foto Otomatis)'}</h2>
+                <form
+                  onSubmit={e => {
+                    e.preventDefault();
+                    const autoImg = resolveAutoProductImage(pShopee.trim(), pCategory, products.length);
+                    onSaveProduct({
+                      id: editingProductId || `prod-${Date.now()}`,
+                      name: pName.trim(),
+                      storeName: pStoreName,
+                      category: pCategory,
+                      price: pPrice.trim(),
+                      material: pMaterial.trim(),
+                      shopeeUrl: pShopee.trim() || 'https://shopee.co.id',
+                      image: autoImg,
+                      fallbackUrl: getCategoryFallback(pCategory)
+                    }, Boolean(editingProductId));
+                    setEditingProductId(null); setPName(''); setPShopee('');
+                  }}
+                  className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"
+                >
+                  <div><label className="block font-bold mb-1">Nama Produk</label><input type="text" required value={pName} onChange={e => setPName(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
+                  <div>
+                    <label className="block font-bold mb-1">Toko</label>
+                    <select value={pStoreName} onChange={e => setPStoreName(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border font-bold">
+                      <option value="DOMUSA LEATHER">DOMUSA LEATHER</option>
+                      <option value="SYAKIRA LEATHER">SYAKIRA LEATHER</option>
+                      <option value="Mitra UMKM Sukaregang">Mitra UMKM Sukaregang</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-bold mb-1">Kategori</label>
+                    <select value={pCategory} onChange={e => setPCategory(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border">
+                      <option value="Jaket Kulit Pria">Jaket Kulit Pria</option>
+                      <option value="Sepatu Pria & Wanita">Sepatu Pria & Wanita</option>
+                      <option value="Tas & Dompet">Tas & Dompet</option>
+                    </select>
+                  </div>
+                  <div><label className="block font-bold mb-1">Harga</label><input type="text" required value={pPrice} onChange={e => setPPrice(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
+                  <div><label className="block font-bold mb-1">Material</label><input type="text" value={pMaterial} onChange={e => setPMaterial(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
+                  <div><label className="block font-bold mb-1">Link Shopee</label><input type="url" value={pShopee} onChange={e => setPShopee(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
+                  <div className="md:col-span-2"><button type="submit" className="px-6 py-2.5 bg-[#6B3E26] text-white rounded-xl font-bold">{editingProductId ? 'Simpan Perubahan' : 'Tambah Produk'}</button></div>
+                </form>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {products.map(p => (
+                  <div key={p.id} className="p-3 bg-[#FFFDF9] rounded-xl border flex justify-between items-center gap-2 text-xs">
+                    <div className="flex items-center space-x-2 truncate">
+                      <img src={p.image} referrerPolicy="no-referrer" onError={e => { e.target.src = p.fallbackUrl || getCategoryFallback(p.category); }} className="w-12 h-12 rounded-lg object-cover" />
+                      <div className="truncate"><span className="text-[10px] font-bold text-[#C89656] block">{p.storeName}</span><span className="font-bold block truncate">{p.name}</span><span className="text-[#6B3E26] font-bold">{p.price}</span></div>
+                    </div>
+                    <div className="flex space-x-2">
+                      <button onClick={() => { setEditingProductId(p.id); setPName(p.name); setPStoreName(p.storeName); setPCategory(p.category); setPPrice(p.price); setPMaterial(p.material); setPShopee(p.shopeeUrl); }} className="text-blue-700 font-bold">Edit</button>
+                      <button onClick={() => onDeleteProduct(p.id)} className="text-red-600 font-bold">Hapus</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: TOUR GUIDE (TAMBAH & EDIT DENGAN TIKUM & HARGA) */}
+          {adminTab === 'guides' && (
+            <div className="space-y-6">
+              <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-4">
+                <h2 className="font-serif text-xl font-bold text-[#2B1A10]">{editingGuideId ? `Edit Guide: ${gName}` : 'Tambah Tour Guide'}</h2>
+                <form
+                  onSubmit={e => {
+                    e.preventDefault();
+                    const cleanWa = gPhone.replace(/[^0-9]/g, '').replace(/^0/, '62');
+                    const obj = {
+                      id: editingGuideId || `guide-${Date.now()}`,
+                      name: gName, gender: gGender, phone: gPhone, waNumber: cleanWa,
+                      scheduleDays: gDays, scheduleHours: gHours, meetingPoint: gMeeting,
+                      priceSingle: Number(gPriceSingle) || 350000, priceGroup4Plus: Number(gPriceGroup) || 200000,
+                      role: gRole || 'Pemandu Lokal Sukaregang', experience: 'Pemandu Bersertifikat', specialty: 'Sentra Kulit Sukaregang',
+                      image: gGender.includes('Perempuan') ? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80' : 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80'
+                    };
+                    if (editingGuideId) onSaveGuides(guides.map(g => g.id === editingGuideId ? obj : g));
+                    else onSaveGuides([...guides, obj]);
+                    setEditingGuideId(null); setGName(''); setGPhone('');
+                  }}
+                  className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"
+                >
+                  <input type="text" required placeholder="Nama" value={gName} onChange={e => setGName(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <select value={gGender} onChange={e => setGGender(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border"><option>Laki-laki (Cowok)</option><option>Perempuan (Cewek)</option></select>
+                  <input type="text" required placeholder="No. WA (+62...)" value={gPhone} onChange={e => setGPhone(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <input type="text" placeholder="Hari Tersedia" value={gDays} onChange={e => setGDays(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <input type="text" placeholder="Jam Operasional" value={gHours} onChange={e => setGHours(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <input type="text" placeholder="Titik Kumpul (Tikum)" value={gMeeting} onChange={e => setGMeeting(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <input type="number" placeholder="Tarif 1-3 Org" value={gPriceSingle} onChange={e => setGPriceSingle(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <input type="number" placeholder="Tarif 4+ Org" value={gPriceGroup} onChange={e => setGPriceGroup(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <button type="submit" className="px-4 py-2.5 bg-[#6B3E26] text-white rounded-xl font-bold">{editingGuideId ? 'Simpan' : 'Tambah'}</button>
+                </form>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {guides.map(g => (
+                  <div key={g.id} className="p-4 bg-[#FFFDF9] rounded-xl border text-xs space-y-1">
+                    <div className="flex justify-between font-bold"><span>{g.name} ({g.gender})</span><button onClick={() => { setEditingGuideId(g.id); setGName(g.name); setGGender(g.gender); setGPhone(g.phone); setGDays(g.scheduleDays); setGHours(g.scheduleHours); setGMeeting(g.meetingPoint); setGPriceSingle(g.priceSingle); setGPriceGroup(g.priceGroup4Plus); }} className="text-blue-700">Edit</button></div>
+                    <div className="text-green-700">{g.phone}</div>
+                    <div>Tikum: {g.meetingPoint}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 6: WORKSHOP & SEMINAR (MINIMAL RP 480.000, NARSUM & GEDUNG/AULA) */}
+          {adminTab === 'workshops' && (
+            <div className="space-y-6">
+              <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-4">
+                <h2 className="font-serif text-xl font-bold text-[#2B1A10]">{editingWsId ? 'Edit Acara Workshop' : 'Tambah Acara Workshop / Seminar'}</h2>
+                <form
+                  onSubmit={e => {
+                    e.preventDefault();
+                    const pNum = Math.max(480000, Number(wPriceNum) || 480000);
+                    const obj = {
+                      id: editingWsId || `ws-${Date.now()}`, title: wTitle, category: wCategory,
+                      priceNum: pNum, price: `${formatRupiah(pNum)} / Peserta`,
+                      scheduleDays: wDays, scheduleHours: wHours, speaker: wSpeaker, venue: wVenue, description: wDesc,
+                      timeline: wTimelineText.split('\n').map(s => s.trim()).filter(Boolean)
+                    };
+                    if (editingWsId) onSaveWorkshops(workshops.map(w => w.id === editingWsId ? obj : w));
+                    else onSaveWorkshops([...workshops, obj]);
+                    setEditingWsId(null); setWTitle(''); setWSpeaker(''); setWVenue(''); setWDesc(''); setWTimelineText('');
+                  }}
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"
+                >
+                  <input type="text" required placeholder="Judul Acara" value={wTitle} onChange={e => setWTitle(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <input type="number" min="480000" required placeholder="Harga (Min Rp 480.000)" value={wPriceNum} onChange={e => setWPriceNum(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <input type="text" required placeholder="Nama Narasumber" value={wSpeaker} onChange={e => setWSpeaker(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <input type="text" required placeholder="Tempat / Gedung / Aula" value={wVenue} onChange={e => setWVenue(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <input type="text" placeholder="Hari Jadwal" value={wDays} onChange={e => setWDays(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <input type="text" placeholder="Jam Kegiatan" value={wHours} onChange={e => setWHours(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <textarea rows="2" placeholder="Deskripsi" value={wDesc} onChange={e => setWDesc(e.target.value)} className="sm:col-span-2 p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <textarea rows="3" placeholder="Timeline per jam (Enter tiap baris)" value={wTimelineText} onChange={e => setWTimelineText(e.target.value)} className="sm:col-span-2 p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <button type="submit" className="px-6 py-2.5 bg-[#6B3E26] text-white rounded-xl font-bold">{editingWsId ? 'Simpan Acara' : 'Tambah Acara'}</button>
+                </form>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {workshops.map(w => (
+                  <div key={w.id} className="p-4 bg-[#FFFDF9] rounded-xl border text-xs space-y-1">
+                    <div className="flex justify-between font-bold"><span>{w.title}</span><button onClick={() => { setEditingWsId(w.id); setWTitle(w.title); setWPriceNum(w.priceNum); setWSpeaker(w.speaker); setWVenue(w.venue); setWDays(w.scheduleDays); setWHours(w.scheduleHours); setWDesc(w.description); setWTimelineText((w.timeline || []).join('\n')); }} className="text-blue-700">Edit</button></div>
+                    <div className="font-black text-[#6B3E26]">{w.price}</div>
+                    <div>Narasumber: {w.speaker}</div>
+                    <div>Tempat: {w.venue}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 7: KONTEN, DANA & PIN */}
+          {adminTab === 'editor' && (
+            <div className="bg-[#FFFDF9] rounded-2xl p-6 border-stitched shadow-leather space-y-4 max-w-2xl text-xs">
+              <h2 className="font-serif text-xl font-bold text-[#2B1A10]">Pengaturan Konten, Rekening DANA & PIN Admin</h2>
+              <form
+                onSubmit={e => {
+                  e.preventDefault();
+                  onSaveContent({ ...appContent, heroTitle: editHeroTitle, heroSubtitle: editHeroSubtitle, historyIntro: editHistoryIntro });
+                  onSavePaymentConfig({ ...paymentConfig, accountPhone: danaAcc, extraLocationFee: Number(extraLocFee) || 50000 });
+                  onSaveWorkshopAdmin({ name: wsWaName, phone: wsWaPhone, waNumber: wsWaPhone.replace(/[^0-9]/g, '').replace(/^0/, '62') });
+                  onSaveUmkmAdmin({ name: umkmWaName, phone: umkmWaPhone, waNumber: umkmWaPhone.replace(/[^0-9]/g, '').replace(/^0/, '62') });
+                  if (newPin.trim().length >= 4) onSaveAdminPin(newPin.trim());
+                }}
+                className="space-y-3"
+              >
+                <div><label className="block font-bold mb-1">Judul Hero</label><input type="text" value={editHeroTitle} onChange={e => setEditHeroTitle(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
+                <div><label className="block font-bold mb-1">Nomor DANA / QRIS Resmi</label><input type="text" value={danaAcc} onChange={e => setDanaAcc(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
+                <div><label className="block font-bold mb-1">Biaya Tambahan per Titik Peta (&gt; 2 Lokasi)</label><input type="number" value={extraLocFee} onChange={e => setExtraLocFee(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div><label className="block font-bold mb-1">Admin WA Workshop</label><input type="text" value={wsWaPhone} onChange={e => setWsWaPhone(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
+                  <div><label className="block font-bold mb-1">Admin WA Mitra UMKM</label><input type="text" value={umkmWaPhone} onChange={e => setUmkmWaPhone(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" /></div>
+                </div>
+                <div><label className="block font-bold text-red-700 mb-1">PIN Rahasia Admin</label><input type="text" value={newPin} onChange={e => setNewPin(e.target.value)} className="w-full p-2.5 rounded-xl bg-amber-50 border font-mono font-bold" /></div>
+                <button type="submit" className="px-6 py-3 bg-[#6B3E26] text-white rounded-xl font-bold">Simpan Pengaturan</button>
+              </form>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // MENU 1: BERANDA (BAHASA OTOMATIS + POP-UP FOTO + 3 PAKET MEMBERSHIP + BANNER GABUNG MITRA UMKM)
+    function TabBeranda({ currentUser, promoAd, lang, onToggleLang, onOpenPromoModal, onOpenMembershipModal, onOpenUmkmModal, activeMemberPackage, onNavigate }) {
+      const T = TRANSLATIONS[lang];
+      return (
+        <div className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fadeIn">
+          {/* Header Sapaan & Pengaturan Bahasa Otomatis */}
+          <div className="bg-gradient-to-r from-[#2B1A10] via-[#482818] to-[#2B1A10] rounded-3xl p-6 sm:p-10 text-[#FAF6F0] shadow-2xl border-2 border-[#DFB15B]/50 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center space-x-4 sm:space-x-6">
+              <div className="relative cursor-pointer" onClick={() => onNavigate('profil')}>
+                <img src={currentUser.avatar} alt={currentUser.name} className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-[#DFB15B] shadow-lg" />
+                <div className="absolute bottom-0 right-0 bg-[#C89656] text-white p-1 rounded-full"><Icon name="camera" className="w-3 h-3" /></div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#DFB15B]/20 text-[#DFB15B] text-[10px] font-bold uppercase">{T.welcome}</span>
+                  {activeMemberPackage && <span className="px-2.5 py-0.5 rounded-full bg-green-600 text-white text-[10px] font-bold">★ {activeMemberPackage.packageName}</span>}
+                </div>
+                <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white">{currentUser.name}</h1>
+                <p className="text-xs sm:text-sm text-gray-300">{lang === 'en' ? 'Explore Garut heritage leather craft, workshops, MSME partners & guides.' : 'Jelajahi wisata edukasi, kerajinan kulit, workshop, mitra UMKM & tour guide Garut.'}</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button onClick={onToggleLang} className="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-[#DFB15B]/50 flex items-center space-x-1.5">
+                <Icon name="globe" className="w-4 h-4 text-[#DFB15B]" />
+                <span>{lang === 'id' ? 'Bahasa: ID 🇮🇩' : 'Language: EN 🇬🇧'}</span>
+              </button>
+              <button onClick={onOpenPromoModal} className="px-4 py-2.5 rounded-xl bg-[#DFB15B] text-[#2B1A10] font-bold text-xs shadow-md flex items-center space-x-1.5">
+                <Icon name="tag" className="w-4 h-4" />
+                <span>{promoAd.badge}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 3 PAKET MEMBERSHIP WORKSHOP (BASIC RP 30.000, ARTISAN RP 99.000, MASTER CRAFTER RP 299.000) */}
+          <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-8 border-stitched shadow-leather space-y-5">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#C89656]">Keanggotaan Resmi Workshop Sukaregang</span>
+              <h2 className="font-serif text-2xl font-bold text-[#2B1A10]">{T.member_title}</h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {MEMBERSHIP_PACKAGES.map(pkg => (
+                <div key={pkg.id} className="p-5 rounded-2xl bg-[#FAF6F0] border-2 border-[#C89656]/50 flex flex-col justify-between space-y-4">
+                  <div className="space-y-2">
+                    <span className="text-[10px] font-bold uppercase text-[#C89656]">{pkg.period}</span>
+                    <h3 className="font-serif text-lg font-bold text-[#2B1A10]">{pkg.name}</h3>
+                    <div className="text-2xl font-black text-[#6B3E26]">{pkg.priceLabel}</div>
+                    <ul className="space-y-1.5 text-xs text-gray-700 pt-2">
+                      {pkg.benefits.map((b, i) => (
+                        <li key={i} className="flex items-start space-x-1.5">
+                          <Icon name="check-circle" className="w-4 h-4 text-green-700 mt-0.5 flex-shrink-0" />
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <button
+                    onClick={() => onOpenMembershipModal(pkg)}
+                    className="w-full py-3 rounded-xl bg-[#6B3E26] hover:bg-[#2B1A10] text-white font-bold text-xs shadow transition"
+                  >
+                    {T.member_join_btn} ({pkg.priceLabel})
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 4 Menu Cepat */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {[
+              { id: 'sejarah', title: T.nav_history, subtitle: 'WBTB 2025 & OSS/NIB', icon: 'book-open', color: 'from-[#6B3E26] to-[#422415]' },
+              { id: 'peta', title: T.nav_map_shop, subtitle: 'DOMUSA & SYAKIRA', icon: 'shopping-bag', color: 'from-[#A05D3B] to-[#6B3E26]' },
+              { id: 'workshop', title: T.nav_workshop, subtitle: 'Mulai Rp 480rb + Narsum', icon: 'hammer', color: 'from-[#6B3E26] to-[#2B1A10]' },
+              { id: 'tour', title: T.nav_guide, subtitle: 'Rifa, Rizal & Alya', icon: 'compass', color: 'from-[#2B1A10] to-[#1F1815]' }
+            ].map(action => (
+              <div key={action.id} onClick={() => onNavigate(action.id)} className="bg-[#FFFDF9] rounded-2xl p-5 border-stitched shadow-leather hover:shadow-leather-lg cursor-pointer transition space-y-3">
+                <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${action.color} text-[#DFB15B] flex items-center justify-center shadow`}><Icon name={action.icon} className="w-5 h-5" /></div>
+                <div><h3 className="font-serif text-sm sm:text-base font-bold text-[#2B1A10]">{action.title}</h3><p className="text-[11px] text-gray-500">{action.subtitle}</p></div>
+              </div>
+            ))}
+          </div>
+
+          {/* BANNER AJAKAN KEMITRAAN UMKM DI BAGIAN BAWAH HALAMAN BERANDA */}
+          <div className="bg-gradient-to-r from-[#2B1A10] to-[#6B3E26] rounded-3xl p-6 sm:p-10 text-white border-2 border-[#DFB15B] shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <span className="px-3 py-1 rounded-full bg-[#DFB15B] text-[#2B1A10] text-[10px] font-black uppercase">Program Kemitraan Pengrajin & Toko</span>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold">{T.umkm_banner_title}</h2>
+              <p className="text-xs sm:text-sm text-gray-200">{T.umkm_banner_sub}</p>
+            </div>
+            <button
+              onClick={onOpenUmkmModal}
+              className="px-7 py-3.5 rounded-xl bg-[#DFB15B] hover:bg-yellow-400 text-[#2B1A10] font-bold text-sm shadow-xl whitespace-nowrap flex items-center space-x-2"
+            >
+              <Icon name="store" className="w-5 h-5" />
+              <span>{T.umkm_join_btn}</span>
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // MENU 2: SEJARAH WBTB 2025 (DENGAN PENGATURAN BAHASA OTOMATIS ID/EN), JENIS KULIT, PERAWATAN & OSS
+    function TabSejarah({ appContent, lang, onToggleLang }) {
+      const [subTab, setSubTab] = useState('sejarah');
+      const T = TRANSLATIONS[lang];
+
+      return (
+        <div className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fadeIn">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase text-[#C89656]">Sukaregang Heritage</span>
+              <h1 className="font-serif text-2xl sm:text-4xl font-bold text-[#2B1A10]">{T.sejarah_heading}</h1>
+              <p className="text-xs text-gray-600">{T.sejarah_sub}</p>
+            </div>
+            <button onClick={onToggleLang} className="px-4 py-2 rounded-xl bg-[#2B1A10] text-[#DFB15B] font-bold text-xs flex items-center space-x-2 shadow flex-shrink-0">
+              <Icon name="globe" className="w-4 h-4" />
+              <span>{lang === 'id' ? 'Ubah Bahasa: English 🇬🇧' : 'Switch Language: Indonesia 🇮🇩'}</span>
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: 'sejarah', label: T.tab_hist },
+              { id: 'jenis_video', label: T.tab_types },
+              { id: 'rawat', label: T.tab_care },
+              { id: 'usaha', label: T.tab_oss }
+            ].map(tab => (
+              <button key={tab.id} onClick={() => setSubTab(tab.id)} className={`px-4 py-2.5 rounded-xl font-bold text-xs transition ${subTab === tab.id ? 'bg-[#6B3E26] text-white shadow' : 'bg-[#FFFDF9] text-[#6B3E26] border border-[#C89656]/40'}`}>
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {subTab === 'sejarah' && (
+            <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-10 border-stitched shadow-leather space-y-6">
+              <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-[#6B3E26] text-xs font-bold">
+                {lang === 'en' ? 'West Java Intangible Cultural Heritage (WBTB) — January 2025' : 'Warisan Budaya Tak Benda (WBTB) Jawa Barat — Januari 2025'}
+              </span>
+              <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">{lang === 'en' ? appContent.historyIntroEn : appContent.historyIntro}</p>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div className="p-5 rounded-2xl bg-[#FAF6F0] border space-y-2">
+                  <h3 className="font-serif font-bold text-[#2B1A10]">{lang === 'en' ? '1. Dutch Colonial Era (Early 20th Century)' : '1. Masa Kolonial Belanda (Awal Abad ke-20)'}</h3>
+                  <p className="text-xs text-gray-700 leading-relaxed">
+                    {lang === 'en'
+                      ? 'Leather tanning skills developed systematically during the colonial period. Locals crafted bicycle saddles, horse-carriage seats, shoes, and sandals for nobility and Dutch residents.'
+                      : 'Keahlian menyamak kulit berkembang sistematis pada masa kolonial. Warga membuat pelana sepeda, jok delman, sepatu, serta sandal terompah untuk kalangan ningrat atau Belanda.'}
+                  </p>
+                </div>
+                <div className="p-5 rounded-2xl bg-[#FAF6F0] border space-y-2">
+                  <h3 className="font-serif font-bold text-[#2B1A10]">{lang === 'en' ? '2. Post-Independence & 1970s–1980s' : '2. Pasca-Kemerdekaan & Era 1970–1980-an'}</h3>
+                  <p className="text-xs text-gray-700 leading-relaxed">
+                    {lang === 'en'
+                      ? 'Garut cool climate sparked demand for warm leather jackets. In the 1970s, rows of shops emerged, booming in the 1980s with soft, durable sheepskin jackets and shoes.'
+                      : 'Kebutuhan pakaian hangat di udara Garut mendorong berkembangnya jaket kulit. Tahun 1970-an tumbuh deretan pertokoan, lalu pesat di 1980-an dengan inovasi jaket dan sepatu kulit domba.'}
+                  </p>
+                </div>
+                <div className="p-5 rounded-2xl bg-[#FAF6F0] border space-y-2">
+                  <h3 className="font-serif font-bold text-[#2B1A10]">{lang === 'en' ? '3. Modern Era & Global Export' : '3. Era Modern & Pengakuan Budaya WBTB 2025'}</h3>
+                  <p className="text-xs text-gray-700 leading-relaxed">
+                    {lang === 'en'
+                      ? 'Sukaregang exports jackets, bags, shoes, and belts to Malaysia, Japan, South Korea, and Hong Kong, earning official WBTB West Java heritage status in January 2025.'
+                      : 'Berkembang menjadi destinasi ekspor ke Malaysia, Jepang, Korea & Hong Kong, hingga resmi ditetapkan sebagai Warisan Budaya Tak Benda (WBTB) Jawa Barat Januari 2025.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="relative w-full aspect-video rounded-2xl overflow-hidden shadow-xl border-4 border-[#2B1A10] bg-black">
+                <iframe src="https://www.youtube.com/embed/EEXRwNz6eiM" title="Sejarah Sukaregang" className="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen></iframe>
+              </div>
+            </div>
+          )}
+
+          {subTab === 'jenis_video' && (
+            <div className="space-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {[
+                  { img: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80', title: lang === 'en' ? 'Sheepskin (Kulit Domba)' : 'Kulit Domba', desc: lang === 'en' ? 'Soft, supple, lightweight (nappa/spinil) — top choice for leather jackets.' : 'Bertekstur lembut, lentur, dan ringan (nappa/spinil). Unggulan untuk jaket kulit.' },
+                  { img: 'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=700&q=80', title: lang === 'en' ? 'Cowhide (Kulit Sapi)' : 'Kulit Sapi', desc: lang === 'en' ? 'Thicker, sturdy, holds shape well — used for shoes, bags, wallets, and belts.' : 'Lebih tebal, kokoh, dan kuat mempertahankan bentuk. Dipakai untuk sepatu, tas, dompet & sabuk.' },
+                  { img: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=700&q=80', title: lang === 'en' ? 'Buffalo Leather (Kulit Kerbau)' : 'Kulit Kerbau', desc: lang === 'en' ? 'Dense and rigid for heavy-duty belts, bags, and rugged footwear.' : 'Bertekstur tebal dan keras. Cocok untuk ikat pinggang, tas, atau alas kaki berketahanan tinggi.' }
+                ].map((k, i) => (
+                  <div key={i} className="bg-[#FFFDF9] rounded-2xl overflow-hidden border-stitched shadow-leather">
+                    <img src={k.img} alt={k.title} className="w-full h-48 object-cover" />
+                    <div className="p-5 space-y-1.5"><h3 className="font-serif font-bold text-lg">{k.title}</h3><p className="text-xs text-gray-600">{k.desc}</p></div>
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {[
+                  { url: 'https://www.youtube.com/embed/FO5dXvT-WqM', title: lang === 'en' ? 'Real vs Fake Leather Guide' : 'Cara Membedakan Kulit Asli dan Palsu' },
+                  { url: 'https://www.youtube.com/embed/htDED7BcwkE', title: lang === 'en' ? 'How Leather Shoes Are Made' : 'Cara Membuat Sepatu Kulit' },
+                  { url: 'https://www.youtube.com/embed/ChxNzPNPG7A', title: lang === 'en' ? 'How Leather Jackets Are Made' : 'Cara Membuat Jaket Kulit' }
+                ].map((v, i) => (
+                  <div key={i} className="bg-[#FFFDF9] rounded-2xl p-4 border-stitched shadow-leather space-y-2">
+                    <h3 className="font-serif text-sm font-bold">{v.title}</h3>
+                    <div className="relative w-full aspect-video rounded-xl overflow-hidden border-2 border-[#2B1A10] bg-black">
+                      <iframe src={v.url} title={v.title} className="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen></iframe>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {subTab === 'rawat' && (
+            <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-10 border-stitched shadow-leather grid grid-cols-1 md:grid-cols-3 gap-6 text-xs leading-relaxed">
+              <div className="p-5 rounded-2xl bg-[#FAF6F0] border space-y-2">
+                <h3 className="font-serif font-bold text-base text-[#6B3E26]">{lang === 'en' ? '1. Cleaning & Stain Care' : '1. Pembersihan Rutin & Noda'}</h3>
+                <p>{lang === 'en' ? 'Wipe dust with dry microfiber cloth. Never machine-wash or soak. Use leather cleaner (avoid detergent/alcohol). Pat dry in shade if wet; never use direct sun or hairdryer.' : 'Lap debu berkala dengan kain mikrofiber kering. Jangan dicuci mesin/direndam. Gunakan leather cleaner khusus (hindari alkohol/detergen). Keringkan di tempat teduh tanpa hairdryer/matahari langsung.'}</p>
+              </div>
+              <div className="p-5 rounded-2xl bg-[#FAF6F0] border space-y-2">
+                <h3 className="font-serif font-bold text-base text-[#6B3E26]">{lang === 'en' ? '2. Conditioning' : '2. Melembapkan (Conditioning)'}</h3>
+                <p>{lang === 'en' ? 'Apply leather balm/mink oil every 2–4 weeks (or every 6 months if rarely worn) to keep sheepskin supple. Never apply body lotion or shoe polish on leather jackets.' : 'Oles leather conditioner/mink oil/balm khusus kulit tiap 2 minggu–1 bulan (atau 6 bulan jika jarang dipakai). Hindari semir sepatu untuk jaket atau losion tubuh manusia.'}</p>
+              </div>
+              <div className="p-5 rounded-2xl bg-[#FAF6F0] border space-y-2">
+                <h3 className="font-serif font-bold text-base text-[#6B3E26]">{lang === 'en' ? '3. Proper Storage' : '3. Penyimpanan yang Benar'}</h3>
+                <p>{lang === 'en' ? 'Use wide padded hangers, breathable cotton/spunbond dust bags (never tight plastic), and place silica gel in wardrobes to prevent mold.' : 'Gunakan hanger lebar kokoh, simpan dalam dust bag katun/spunbond (hindari plastik rapat), dan letakkan silica gel di lemari agar terhindar dari jamur.'}</p>
+              </div>
+            </div>
+          )}
+
+          {subTab === 'usaha' && (
+            <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-10 border-stitched shadow-leather grid grid-cols-1 md:grid-cols-2 gap-6 text-xs leading-relaxed">
+              <div className="p-5 rounded-2xl bg-[#FAF6F0] border space-y-2">
+                <h3 className="font-serif font-bold text-base text-[#2B1A10]">1. Dokumen Dasar & KBLI</h3>
+                <p>KTP/NPWP (UMKM) atau Akta/SK Kemenkumham (CV/PT). Pilih KBLI 15121 (tas/dompet kulit), 14111 (jaket kulit), atau 15112 (pabrik penyamakan kulit) serta data alamat di Sukaregang.</p>
+              </div>
+              <div className="p-5 rounded-2xl bg-[#FAF6F0] border space-y-2">
+                <h3 className="font-serif font-bold text-base text-[#2B1A10]">2. Pendaftaran NIB via OSS RBA (oss.go.id)</h3>
+                <p>Buat akun OSS RBA (UMK modal &lt; Rp5M atau Non-UMK), isi NIK/akta, input KBLI untuk verifikasi RTRW Kabupaten Garut, lalu terbitkan NIB & Sertifikat Standar.</p>
+              </div>
+              <div className="p-5 rounded-2xl bg-[#FAF6F0] border space-y-2">
+                <h3 className="font-serif font-bold text-base text-[#2B1A10]">3. Syarat Pabrik / Penyamakan (IPAL & SIINas)</h3>
+                <p>Wajib memiliki UKL-UPL/AMDAL dan IPAL sesuai standar DLH Kab. Garut, PBG & SLF gedung pabrik, serta pendaftaran akun pelaporan industri SIINas Kemenperin.</p>
+              </div>
+              <div className="p-5 rounded-2xl bg-[#FAF6F0] border space-y-2">
+                <h3 className="font-serif font-bold text-base text-[#2B1A10]">4. Pendampingan MPP & Kurasi Disperindag Garut</h3>
+                <p>Pendampingan NIB gratis di Mal Pelayanan Publik (MPP) / DPMPTSP Garut serta kurasi pembinaan ekspor UMKM di Disperindag ESDM Kab. Garut.</p>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // MENU 3: PETA & DUA TOKO TERPISAH + TOMBOL GABUNG MITRA UMKM
+    function TabPetaDanBelanja({ products, destinations, onOpenUmkmModal, lang }) {
+      const [storeView, setStoreView] = useState('Semua');
+      const [selectedDest, setSelectedDest] = useState(destinations[0]);
+      const mapContainerRef = useRef(null);
+      const mapInstanceRef = useRef(null);
+      const T = TRANSLATIONS[lang];
+
+      useEffect(() => {
+        if (!mapContainerRef.current || typeof L === 'undefined') return;
+        try {
+          if (!mapInstanceRef.current) {
+            const map = L.map(mapContainerRef.current).setView([-7.2148, 107.9152], 16);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: 'Sukaregang Discovery' }).addTo(map);
+            mapInstanceRef.current = map;
+          }
+          const map = mapInstanceRef.current;
+          destinations.forEach((dest) => {
+            if (dest.coordinates?.length === 2) {
+              L.marker(dest.coordinates).addTo(map).bindPopup(`<strong>${dest.name}</strong>`).on('click', () => setSelectedDest(dest));
+            }
+          });
+        } catch (err) {}
+        return () => { if (mapInstanceRef.current) { try { mapInstanceRef.current.remove(); } catch (e) {} mapInstanceRef.current = null; } };
+      }, [destinations]);
+
+      const domusaProducts = products.filter(p => p.storeName === 'DOMUSA LEATHER');
+      const syakiraProducts = products.filter(p => p.storeName === 'SYAKIRA LEATHER');
+      const umkmPartnerProducts = products.filter(p => p.storeName !== 'DOMUSA LEATHER' && p.storeName !== 'SYAKIRA LEATHER');
+
+      const renderProductCard = (product) => (
+        <div key={product.id} className="bg-[#FFFDF9] rounded-2xl overflow-hidden border-stitched shadow-leather flex flex-col justify-between">
+          <div>
+            <div className="relative w-full h-52 bg-gray-100 overflow-hidden">
+              <img src={product.image} referrerPolicy="no-referrer" onError={e => { e.target.src = product.fallbackUrl || getCategoryFallback(product.category); }} alt={product.name} className="w-full h-full object-cover" />
+              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#2B1A10] text-[#DFB15B] border border-[#C89656]">{product.storeName}</span>
+            </div>
+            <div className="p-4 space-y-1.5">
+              <span className="text-[10px] font-bold text-[#C89656] uppercase">{product.category}</span>
+              <h3 className="font-serif text-sm font-bold text-[#2B1A10] line-clamp-2">{product.name}</h3>
+              <p className="text-[11px] text-gray-500 line-clamp-2">{product.material}</p>
+              <div className="text-base font-black text-[#6B3E26]">{product.price}</div>
+            </div>
+          </div>
+          <div className="p-4 pt-0">
+            <a href={product.shopeeUrl} target="_blank" rel="noopener noreferrer" className="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs flex items-center justify-center space-x-2">
+              <Icon name="shopping-bag" className="w-4 h-4" />
+              <span>{lang === 'en' ? 'Buy on Shopee' : 'Beli di Shopee'}</span>
+            </a>
+          </div>
+        </div>
+      );
+
+      return (
+        <div className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 animate-fadeIn">
+          {/* Header + Tombol Gabung Mitra UMKM di Menu Jelajah & Belanja */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FFFDF9] p-5 rounded-3xl border-stitched shadow-leather">
+            <div>
+              <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#2B1A10]">{T.map_heading}</h1>
+              <p className="text-xs text-gray-600">Pilih lokasi sentra pada peta atau jelajahi etalase toko resmi DOMUSA, SYAKIRA & Mitra UMKM Sukaregang.</p>
+            </div>
+            <button onClick={onOpenUmkmModal} className="px-5 py-3 rounded-xl bg-[#6B3E26] hover:bg-[#2B1A10] text-white font-bold text-xs shadow flex items-center space-x-2 whitespace-nowrap">
+              <Icon name="store" className="w-4 h-4 text-[#DFB15B]" />
+              <span>{T.umkm_join_btn}</span>
+            </button>
+          </div>
+
+          {/* Peta Leaflet */}
+          <div className="bg-[#FFFDF9] rounded-3xl p-6 border-stitched shadow-leather grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+              {destinations.map(loc => (
+                <div key={loc.id} onClick={() => setSelectedDest(loc)} className={`cursor-pointer p-3 rounded-2xl border-2 flex items-start space-x-3 ${selectedDest?.id === loc.id ? 'bg-amber-50 border-[#6B3E26]' : 'bg-[#FAF6F0]'}`}>
+                  <img src={loc.image} className="w-14 h-14 rounded-xl object-cover flex-shrink-0" />
+                  <div className="text-xs"><div className="font-bold">{loc.name}</div><a href={loc.googleMapsUrl} target="_blank" rel="noopener noreferrer" className="text-[#6B3E26] underline text-[10px]">Google Maps ↗</a></div>
+                </div>
+              ))}
+            </div>
+            <div className="lg:col-span-2 h-[340px] rounded-2xl overflow-hidden border-4 border-[#2B1A10]">
+              <div ref={mapContainerRef} className="w-full h-full z-10"></div>
+            </div>
+          </div>
+
+          {/* Filter Toko Terpisah */}
+          <div className="flex flex-wrap gap-2">
+            {['Semua', 'DOMUSA LEATHER', 'SYAKIRA LEATHER', ...(umkmPartnerProducts.length > 0 ? ['Mitra UMKM'] : [])].map(t => (
+              <button key={t} onClick={() => setStoreView(t)} className={`px-4 py-2 rounded-xl text-xs font-bold ${storeView === t ? 'bg-[#6B3E26] text-white' : 'bg-[#FFFDF9] text-[#6B3E26] border'}`}>{t}</button>
+            ))}
+          </div>
+
+          {/* Toko 1: DOMUSA LEATHER + Logo */}
+          {(storeView === 'Semua' || storeView === 'DOMUSA LEATHER') && (
+            <div className="bg-[#FFFDF9] p-6 sm:p-8 rounded-3xl border-stitched shadow-leather space-y-5">
+              <div className="flex items-center space-x-4 border-b pb-4">
+                <img src="./logo-domusa.png" alt="DOMUSA LEATHER" className="w-16 h-16 rounded-2xl object-contain bg-white p-1.5 border shadow" />
+                <div><span className="text-[10px] font-bold uppercase text-[#C89656]">Etalase Jaket Kulit Pria</span><h3 className="font-serif text-2xl font-bold">DOMUSA LEATHER</h3></div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">{domusaProducts.map(renderProductCard)}</div>
+            </div>
+          )}
+
+          {/* Toko 2: SYAKIRA LEATHER + Logo */}
+          {(storeView === 'Semua' || storeView === 'SYAKIRA LEATHER') && (
+            <div className="bg-[#FFFDF9] p-6 sm:p-8 rounded-3xl border-stitched shadow-leather space-y-5">
+              <div className="flex items-center space-x-4 border-b pb-4">
+                <img src="./logo-syakira.png" alt="SYAKIRA LEATHER" className="w-16 h-16 rounded-2xl object-contain bg-white p-1.5 border shadow" />
+                <div><span className="text-[10px] font-bold uppercase text-[#C89656]">Etalase Sepatu Kulit Asli</span><h3 className="font-serif text-2xl font-bold">SYAKIRA LEATHER</h3></div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">{syakiraProducts.map(renderProductCard)}</div>
+            </div>
+          )}
+
+          {/* Toko Mitra UMKM yang Sudah Disetujui Admin */}
+          {umkmPartnerProducts.length > 0 && (storeView === 'Semua' || storeView === 'Mitra UMKM') && (
+            <div className="bg-[#FFFDF9] p-6 sm:p-8 rounded-3xl border-stitched shadow-leather space-y-5">
+              <div className="flex items-center justify-between border-b pb-4">
+                <div><span className="text-[10px] font-bold uppercase text-green-700">Mitra Resmi Terkurasi</span><h3 className="font-serif text-2xl font-bold">Etalase Mitra UMKM Sukaregang</h3></div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">{umkmPartnerProducts.map(renderProductCard)}</div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // MENU 4: WORKSHOP & SEMINAR (HARGA >= 480K, NARSUM, GEDUNG/AULA, & DISKON MEMBERSHIP)
+    function TabWorkshop({ currentUser, workshops, workshopAdmin, paymentConfig, activeMemberPackage, onOpenMembershipModal, onBookWorkshop, lang }) {
+      const [selectedWorkshop, setSelectedWorkshop] = useState(workshops[0]);
+      const [wsName, setWsName] = useState(currentUser.name);
+      const [wsPhone, setWsPhone] = useState('');
+      const [wsDate, setWsDate] = useState('2026-12-12');
+      const [wsPax, setWsPax] = useState(1);
+      const [paymentMethod, setPaymentMethod] = useState('QRIS');
+      const [paymentRef, setPaymentRef] = useState('');
+      const [paymentConfirmed, setPaymentConfirmed] = useState(false);
+
+      const basePrice = Math.max(480000, selectedWorkshop.priceNum || 480000);
+      const subtotal = basePrice * wsPax;
+      let discount = 0;
+      if (activeMemberPackage) {
+        if (activeMemberPackage.discountPercent > 0) discount = Math.round(subtotal * (activeMemberPackage.discountPercent / 100));
+        else if (activeMemberPackage.voucherNominal > 0) discount = activeMemberPackage.voucherNominal;
+      }
+      const finalTotal = Math.max(0, subtotal - discount);
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!wsName.trim() || !wsPhone.trim() || !paymentConfirmed || !paymentRef.trim()) {
+          alert(`Transaksi Gagal! Mohon selesaikan transfer QRIS/DANA ke ${paymentConfig.accountPhone} dan lengkapi formulir.`);
+          return;
+        }
+        onBookWorkshop({
+          name: wsName.trim(),
+          phone: wsPhone.trim(),
+          date: wsDate,
+          pax: wsPax,
+          workshopTitle: selectedWorkshop.title,
+          speaker: selectedWorkshop.speaker,
+          venue: selectedWorkshop.venue,
+          scheduleInfo: `${selectedWorkshop.scheduleDays} (${selectedWorkshop.scheduleHours})`,
+          paymentMethod,
+          paymentRef: paymentRef.trim(),
+          totalPrice: formatRupiah(finalTotal)
+        });
+      };
+
+      return (
+        <div className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 animate-fadeIn">
+          <div className="text-center max-w-3xl mx-auto space-y-2">
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#2B1A10]">{TRANSLATIONS[lang].ws_heading}</h1>
+            <p className="text-xs sm:text-sm text-gray-600">Lengkap dengan nama narasumber, gedung/aula pelaksanaan, timeline jam & pembayaran langsung QRIS/DANA ({paymentConfig.accountPhone}).</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {workshops.map(ws => (
+              <div key={ws.id} onClick={() => setSelectedWorkshop(ws)} className={`bg-[#FFFDF9] rounded-3xl p-6 border-stitched shadow-leather cursor-pointer space-y-3 ${selectedWorkshop.id === ws.id ? 'ring-2 ring-[#6B3E26] bg-amber-50/30' : ''}`}>
+                <div className="flex justify-between items-center text-xs">
+                  <span className="px-2.5 py-1 rounded-full bg-[#6B3E26] text-white font-bold">{ws.category}</span>
+                  <span className="font-bold text-[#6B3E26] bg-amber-100 px-2.5 py-1 rounded-full">{ws.scheduleDays} • {ws.scheduleHours}</span>
+                </div>
+                <h3 className="font-serif text-lg font-bold text-[#2B1A10]">{ws.title}</h3>
+                <div className="text-xs space-y-1 bg-[#FAF6F0] p-3 rounded-xl border border-[#C89656]/30">
+                  <div><strong>Narasumber:</strong> {ws.speaker}</div>
+                  <div><strong>Tempat / Gedung / Aula:</strong> {ws.venue}</div>
+                </div>
+                <p className="text-xs text-gray-600">{ws.description}</p>
+                <div className="text-[11px] space-y-1 text-gray-700 border-t pt-2">
+                  <strong className="text-[#6B3E26] block">Timeline Kegiatan:</strong>
+                  {(ws.timeline || []).map((t, i) => <div key={i}>• {t}</div>)}
+                </div>
+                <div className="pt-2 flex justify-between items-center border-t">
+                  <span className="font-black text-base text-[#6B3E26]">{ws.price}</span>
+                  <span className="text-xs font-bold text-[#6B3E26]">{selectedWorkshop.id === ws.id ? 'Terpilih ✓' : 'Pilih Acara'}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-10 border-stitched shadow-leather max-w-3xl mx-auto space-y-5 text-xs">
+            <div className="flex justify-between items-center border-b pb-3">
+              <div><h3 className="font-serif text-xl font-bold">{selectedWorkshop.title}</h3><p className="text-gray-500">{selectedWorkshop.venue}</p></div>
+              {!activeMemberPackage && <button onClick={() => onOpenMembershipModal(MEMBERSHIP_PACKAGES[0])} className="px-3 py-2 bg-amber-100 text-[#6B3E26] font-bold rounded-xl border border-[#C89656]">Daftar Member Rp 30rb</button>}
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="text" required placeholder="Nama Peserta" value={wsName} onChange={e => setWsName(e.target.value)} className="p-3 rounded-xl bg-[#FAF6F0] border" />
+                <input type="tel" required placeholder="No. WhatsApp" value={wsPhone} onChange={e => setWsPhone(e.target.value)} className="p-3 rounded-xl bg-[#FAF6F0] border" />
+                <input type="date" required value={wsDate} onChange={e => setWsDate(e.target.value)} className="p-3 rounded-xl bg-[#FAF6F0] border" />
+                <select value={wsPax} onChange={e => setWsPax(parseInt(e.target.value))} className="p-3 rounded-xl bg-[#FAF6F0] border">
+                  {[1, 2, 3, 4, 5, 10, 15, 20].map(n => <option key={n} value={n}>{n} Peserta</option>)}
+                </select>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#FAF6F0] border space-y-3">
+                <div className="flex justify-between items-center font-bold text-sm">
+                  <span>Total Tagihan ({wsPax} Org):</span>
+                  <div className="text-right">
+                    {discount > 0 && <span className="text-[10px] text-green-700 block">Potongan Member: -{formatRupiah(discount)}</span>}
+                    <span className="text-lg font-black text-[#6B3E26]">{formatRupiah(finalTotal)}</span>
+                  </div>
+                </div>
+                <div className="flex space-x-2">
+                  {['QRIS', 'Transfer DANA'].map(m => <button key={m} type="button" onClick={() => setPaymentMethod(m)} className={`flex-1 py-2 rounded-xl font-bold border ${paymentMethod === m ? 'bg-[#6B3E26] text-white' : 'bg-white'}`}>{m}</button>)}
+                </div>
+                {paymentMethod === 'QRIS' ? <QrisPaymentCard amountText={formatRupiah(finalTotal)} accountPhone={paymentConfig.accountPhone} /> : <div className="p-3 bg-white rounded-xl text-center font-bold text-blue-700">DANA: {paymentConfig.accountPhone}</div>}
+                <input type="text" required value={paymentRef} onChange={e => setPaymentRef(e.target.value)} placeholder="No. Referensi / Nama Pengirim Transfer (Wajib)" className="w-full p-2.5 rounded-xl bg-white border" />
+                <label className="flex items-start space-x-2 font-bold text-[#6B3E26]"><input type="checkbox" checked={paymentConfirmed} onChange={e => setPaymentConfirmed(e.target.checked)} className="mt-0.5" /><span>Saya sudah mentransfer sesuai nominal & siap menunggu persetujuan Admin ({workshopAdmin.name}).</span></label>
+              </div>
+              <button type="submit" className="w-full py-4 rounded-xl bg-[#6B3E26] text-white font-bold text-sm shadow">Konfirmasi Pembayaran & Kirim WA ke {workshopAdmin.name}</button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    // MENU 5: TOUR GUIDE (WAJIB PILIH HARI, TIKUM + ALAMAT JEMPUT, PETA MINIMAL 2 TITIK — LEBIH DARI 2 ADA BIAYA TAMBAHAN)
+    function TabTourGuide({ currentUser, guides, destinations, paymentConfig, onBookTourGuide, lang }) {
+      const [selectedGuide, setSelectedGuide] = useState(guides[0]);
+      const [tgName, setTgName] = useState(currentUser.name);
+      const [tgPhone, setTgPhone] = useState('');
+      const [tgDay, setTgDay] = useState('Sabtu');
+      const [tgDate, setTgDate] = useState('2026-12-12');
+      const [tgTime, setTgTime] = useState('09.00 – 13.00 WIB');
+      const [tgPax, setTgPax] = useState(1);
+      const [pickupType, setPickupType] = useState('Titik Kumpul (Tikum) Sentra Kulit Sukaregang');
+      const [pickupAddress, setPickupAddress] = useState('');
+      const [selectedDestNames, setSelectedDestNames] = useState([
+        destinations[0]?.name || 'Pabrik Jaket Kulit Sukaregang (Lokasi 1)',
+        destinations[4]?.name || 'Galeri DOMUSA LEATHER & Showroom SYAKIRA LEATHER'
+      ]);
+      const [paymentMethod, setPaymentMethod] = useState('QRIS');
+      const [paymentRef, setPaymentRef] = useState('');
+      const [paymentConfirmed, setPaymentConfirmed] = useState(false);
+
+      const ratePerPerson = tgPax >= 4 ? (selectedGuide.priceGroup4Plus || 200000) : (selectedGuide.priceSingle || 350000);
+      const guideCost = ratePerPerson * tgPax;
+      const extraPointsCount = Math.max(0, selectedDestNames.length - 2);
+      const extraPointsFee = extraPointsCount * (paymentConfig.extraLocationFee || 50000);
+      const finalTotal = guideCost + extraPointsFee;
+
+      const toggleDest = (name) => {
+        setSelectedDestNames(prev => prev.includes(name) ? prev.filter(n => n !== name) : [...prev, name]);
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (selectedDestNames.length < 2) {
+          alert('Mohon pilih MINIMAL 2 titik peta lokasi kunjungan!');
+          return;
+        }
+        if (pickupType.includes('Dijemput') && !pickupAddress.trim()) {
+          alert('Mohon isi alamat lengkap penjemputan Anda!');
+          return;
+        }
+        if (!tgName.trim() || !tgPhone.trim() || !paymentConfirmed || !paymentRef.trim()) {
+          alert(`Transaksi Gagal! Mohon selesaikan transfer QRIS/DANA ke ${paymentConfig.accountPhone} dan isi referensi bayar.`);
+          return;
+        }
+        onBookTourGuide({
+          name: tgName.trim(),
+          phone: tgPhone.trim(),
+          day: tgDay,
+          date: tgDate,
+          time: tgTime,
+          pax: tgPax,
+          guide: selectedGuide,
+          pickupInfo: pickupType.includes('Dijemput') ? `Jemput di: ${pickupAddress.trim()}` : pickupType,
+          destinationsList: selectedDestNames,
+          extraPointsCount,
+          extraPointsFee,
+          paymentMethod,
+          paymentRef: paymentRef.trim(),
+          totalPrice: formatRupiah(finalTotal)
+        });
+      };
+
+      return (
+        <div className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 animate-fadeIn">
+          <div className="text-center max-w-3xl mx-auto space-y-2">
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#2B1A10]">{TRANSLATIONS[lang].tour_heading}</h1>
+            <p className="text-xs sm:text-sm text-gray-600">Pilih pemandu, hari kunjungan, titik kumpul (Tikum) / alamat penjemputan, dan minimal 2 lokasi peta (+{formatRupiah(paymentConfig.extraLocationFee)} per lokasi tambahan ke-3 dst).</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {guides.map(guide => (
+              <div key={guide.id} onClick={() => setSelectedGuide(guide)} className={`bg-[#FFFDF9] rounded-3xl p-6 border-stitched shadow-leather cursor-pointer space-y-3 ${selectedGuide.id === guide.id ? 'ring-2 ring-[#6B3E26] bg-amber-50/40' : ''}`}>
+                <div className="flex items-center space-x-3">
+                  <img src={guide.image} className="w-14 h-14 rounded-2xl object-cover border" />
+                  <div>
+                    <h3 className="font-serif text-lg font-bold">{guide.name} <span className="text-xs font-normal text-gray-500">({guide.gender})</span></h3>
+                    <p className="text-xs font-bold text-green-700">{guide.phone}</p>
+                  </div>
+                </div>
+                <div className="text-xs bg-[#FAF6F0] p-3 rounded-xl space-y-1">
+                  <div><strong>Jadwal:</strong> {guide.scheduleDays} ({guide.scheduleHours})</div>
+                  <div><strong>Tikum:</strong> {guide.meetingPoint}</div>
+                </div>
+                <div className="text-xs bg-amber-50 p-3 rounded-xl space-y-1 border border-amber-200">
+                  <div className="flex justify-between"><span>1–3 Org:</span><strong>{formatRupiah(guide.priceSingle)}/org</strong></div>
+                  <div className="flex justify-between text-green-800"><span>4+ Org (Hemat!):</span><strong>{formatRupiah(guide.priceGroup4Plus)}/org</strong></div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-10 border-stitched shadow-leather max-w-4xl mx-auto space-y-5 text-xs">
+            <h3 className="font-serif text-xl font-bold border-b pb-3">Formulir Pemesanan Tour Guide: {selectedGuide.name} ({selectedGuide.phone})</h3>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="text" required placeholder="Nama Pemesan" value={tgName} onChange={e => setTgName(e.target.value)} className="p-3 rounded-xl bg-[#FAF6F0] border" />
+                <input type="tel" required placeholder="Nomor WhatsApp" value={tgPhone} onChange={e => setTgPhone(e.target.value)} className="p-3 rounded-xl bg-[#FAF6F0] border" />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div>
+                  <label className="block font-bold mb-1 text-[#6B3E26]">Hari Kunjungan</label>
+                  <select value={tgDay} onChange={e => setTgDay(e.target.value)} className="w-full p-3 rounded-xl bg-[#FAF6F0] border font-bold">
+                    {['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'].map(d => <option key={d} value={d}>{d}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold mb-1 text-[#6B3E26]">Tanggal</label>
+                  <input type="date" required value={tgDate} onChange={e => setTgDate(e.target.value)} className="w-full p-3 rounded-xl bg-[#FAF6F0] border" />
+                </div>
+                <div>
+                  <label className="block font-bold mb-1 text-[#6B3E26]">Jam Tour</label>
+                  <select value={tgTime} onChange={e => setTgTime(e.target.value)} className="w-full p-3 rounded-xl bg-[#FAF6F0] border">
+                    <option>08.00 – 12.00 WIB</option>
+                    <option>09.00 – 13.00 WIB</option>
+                    <option>13.00 – 17.00 WIB</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold mb-1 text-[#6B3E26]">Jumlah Orang</label>
+                  <select value={tgPax} onChange={e => setTgPax(parseInt(e.target.value))} className="w-full p-3 rounded-xl bg-[#FAF6F0] border">
+                    {[1, 2, 3, 4, 5, 6, 8, 10, 15].map(n => <option key={n} value={n}>{n} Orang</option>)}
+                  </select>
+                </div>
+              </div>
+
+              {/* Titik Kumpul (Tikum) & Alamat Penjemputan */}
+              <div className="p-4 rounded-2xl bg-[#FAF6F0] border border-[#C89656]/40 space-y-3">
+                <label className="block font-bold text-[#6B3E26]">Titik Kumpul (Tikum) / Lokasi Penjemputan:</label>
+                <select value={pickupType} onChange={e => setPickupType(e.target.value)} className="w-full p-2.5 rounded-xl bg-white border font-semibold">
+                  <option value="Titik Kumpul (Tikum) Sentra Kulit Sukaregang">Tikum 1: Gerbang Sentra Kulit Sukaregang (Jl. Gagak Lumayung)</option>
+                  <option value="Titik Kumpul (Tikum) Piazza Firenze Garut">Tikum 2: Area Parkir Pusat Belanja Piazza Firenze</option>
+                  <option value="Tikum Stasiun / Alun-Alun Garut">Tikum 3: Stasiun Garut / Alun-Alun Garut</option>
+                  <option value="Dijemput langsung ke Alamat Pengunjung">Minta Dijemput ke Alamat / Hotel / Penginapan</option>
+                </select>
+                <input
+                  type="text"
+                  value={pickupAddress}
+                  onChange={e => setPickupAddress(e.target.value)}
+                  placeholder="Isi alamat lengkap penjemputan / nama hotel jika ingin dijemput..."
+                  className="w-full p-2.5 rounded-xl bg-white border"
+                />
+              </div>
+
+              {/* Titik Peta Minimal 2 (Lebih dari 2 ada biaya tambahan!) */}
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <label className="font-bold text-[#6B3E26]">Pilih Lokasi Peta (Wajib Minimal 2 Titik):</label>
+                  <span className={`font-bold ${selectedDestNames.length < 2 ? 'text-red-600' : 'text-green-700'}`}>
+                    Terpilih: {selectedDestNames.length} Lokasi {extraPointsCount > 0 ? `(+${formatRupiah(extraPointsFee)} biaya tambahan)` : '(Termasuk dalam paket)'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {destinations.map(dest => (
+                    <label key={dest.id} className={`p-3 rounded-xl border flex items-start space-x-2 cursor-pointer ${selectedDestNames.includes(dest.name) ? 'bg-amber-50 border-[#6B3E26]' : 'bg-[#FAF6F0]'}`}>
+                      <input type="checkbox" checked={selectedDestNames.includes(dest.name)} onChange={() => toggleDest(dest.name)} className="mt-1 accent-[#6B3E26]" />
+                      <span><strong>{dest.name}</strong></span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#FAF6F0] border space-y-3">
+                <div className="flex justify-between items-center font-bold">
+                  <div>
+                    <div>Tarif Pemandu ({tgPax} Org × {formatRupiah(ratePerPerson)}): {formatRupiah(guideCost)}</div>
+                    {extraPointsCount > 0 && <div className="text-orange-700">Tambahan {extraPointsCount} Lokasi Peta (&gt; 2 titik): +{formatRupiah(extraPointsFee)}</div>}
+                  </div>
+                  <span className="text-lg font-black text-[#6B3E26]">{formatRupiah(finalTotal)}</span>
+                </div>
+                <div className="flex space-x-2">
+                  {['QRIS', 'Transfer DANA'].map(m => <button key={m} type="button" onClick={() => setPaymentMethod(m)} className={`flex-1 py-2 rounded-xl font-bold border ${paymentMethod === m ? 'bg-[#6B3E26] text-white' : 'bg-white'}`}>{m}</button>)}
+                </div>
+                {paymentMethod === 'QRIS' ? <QrisPaymentCard amountText={formatRupiah(finalTotal)} accountPhone={paymentConfig.accountPhone} /> : <div className="p-3 bg-white rounded-xl text-center font-bold text-blue-700">DANA: {paymentConfig.accountPhone}</div>}
+                <input type="text" required value={paymentRef} onChange={e => setPaymentRef(e.target.value)} placeholder="No. Referensi / Nama Pengirim Transfer (Wajib)" className="w-full p-2.5 rounded-xl bg-white border" />
+                <label className="flex items-start space-x-2 font-bold text-[#6B3E26]"><input type="checkbox" checked={paymentConfirmed} onChange={e => setPaymentConfirmed(e.target.checked)} className="mt-0.5" /><span>Saya sudah mentransfer sesuai nominal & menunggu verifikasi Admin.</span></label>
+              </div>
+              <button type="submit" className="w-full py-4 rounded-xl bg-[#6B3E26] text-white font-bold text-sm shadow">Pesan Tour Guide & Konfirmasi ke WA {selectedGuide.name}</button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    // MENU 6: PROFIL PENGGUNA
+    function TabProfil({ currentUser, onUpdateUser, orders, activeMemberPackage, onOpenMembershipModal, onLogout }) {
+      const [isEditing, setIsEditing] = useState(false);
+      const [tempName, setTempName] = useState(currentUser.name);
+      const fileInputRef = useRef(null);
+      const myOrders = orders.filter(o => o.customerName.toLowerCase() === currentUser.name.toLowerCase());
+
+      return (
+        <div className="w-full flex-1 max-w-5xl mx-auto px-4 py-8 space-y-8 animate-fadeIn">
+          <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-10 border-stitched shadow-leather flex flex-col sm:flex-row items-center gap-6">
+            <div className="relative">
+              <img src={currentUser.avatar} className="w-24 h-24 rounded-full object-cover border-4 border-[#C89656]" />
+              <button onClick={() => fileInputRef.current?.click()} className="absolute bottom-0 right-0 bg-[#6B3E26] text-[#DFB15B] p-2 rounded-full"><Icon name="camera" className="w-4 h-4" /></button>
+              <input type="file" ref={fileInputRef} onChange={e => { const f = e.target.files[0]; if (f) { const r = new FileReader(); r.onloadend = () => onUpdateUser({ ...currentUser, avatar: r.result }); r.readAsDataURL(f); } }} accept="image/*" className="hidden" />
+            </div>
+            <div className="flex-1 text-center sm:text-left space-y-2">
+              {activeMemberPackage ? (
+                <span className="px-3 py-1 rounded-full bg-green-100 text-green-800 text-xs font-bold">★ {activeMemberPackage.packageName} Aktif</span>
+              ) : (
+                <button onClick={() => onOpenMembershipModal(MEMBERSHIP_PACKAGES[0])} className="px-3 py-1 rounded-full bg-amber-100 text-[#6B3E26] text-xs font-bold border border-[#C89656]">Daftar Membership (Mulai Rp 30rb)</button>
+              )}
+              {isEditing ? (
+                <form onSubmit={e => { e.preventDefault(); onUpdateUser({ ...currentUser, name: tempName }); setIsEditing(false); }} className="flex gap-2 justify-center sm:justify-start">
+                  <input value={tempName} onChange={e => setTempName(e.target.value)} className="p-2 rounded-xl border" />
+                  <button type="submit" className="px-4 bg-[#6B3E26] text-white rounded-xl text-xs font-bold">Simpan</button>
+                </form>
+              ) : (
+                <div className="flex items-center justify-center sm:justify-start gap-2"><h2 className="font-serif text-2xl font-bold">{currentUser.name}</h2><button onClick={() => setIsEditing(true)} className="text-xs text-[#C89656] underline font-bold">Edit</button></div>
+              )}
+              <p className="text-xs text-gray-500">{currentUser.email}</p>
+            </div>
+            <button onClick={onLogout} className="px-4 py-2 rounded-xl bg-red-100 text-red-800 font-bold text-xs">Keluar</button>
+          </div>
+
+          <div className="bg-[#FFFDF9] rounded-3xl p-6 border-stitched shadow-leather space-y-3">
+            <h3 className="font-serif text-xl font-bold">Riwayat Pemesanan</h3>
+            {myOrders.length === 0 ? <p className="text-xs text-gray-500">Belum ada pesanan.</p> : myOrders.map(o => (
+              <div key={o.id} className="p-4 rounded-2xl bg-[#FAF6F0] border flex justify-between items-center text-xs">
+                <div><span className="font-mono font-bold">{o.id} • {o.type}</span><div className="font-bold">{o.itemName}</div><div>{o.date}</div></div>
+                <div className="text-right"><div className="font-black text-[#6B3E26]">{o.totalPrice}</div><span className="px-2 py-0.5 rounded-full bg-white border text-[10px] font-bold">{o.status}</span></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // APP ROOT
+    // =========================================================================
+    function App() {
+      const [lang, setLang] = useState('id'); // 'id' | 'en'
+      const [currentRoute, setCurrentRoute] = useState(() => {
+        try { return localStorage.getItem('sukaregang_user_session_v7') ? 'beranda' : 'landing'; } catch (e) { return 'landing'; }
+      });
+      const [currentUser, setCurrentUser] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('sukaregang_user_session_v7')) || null; } catch (e) { return null; }
+      });
+
+      const [adminPin, setAdminPin] = useState(() => localStorage.getItem('sukaregang_admin_pin_v7') || DEFAULT_ADMIN_PIN);
+      const [paymentConfig, setPaymentConfig] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('sukaregang_pay_cfg_v7')) || DEFAULT_PAYMENT_CONFIG; } catch (e) { return DEFAULT_PAYMENT_CONFIG; }
+      });
+      const [promoAd, setPromoAd] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('sukaregang_promo_v7')) || DEFAULT_PROMO_AD; } catch (e) { return DEFAULT_PROMO_AD; }
+      });
+      const [products, setProducts] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('sukaregang_products_v7')) || INITIAL_PRODUCTS; } catch (e) { return INITIAL_PRODUCTS; }
+      });
+      const [guides, setGuides] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('sukaregang_guides_v7')) || DEFAULT_TOUR_GUIDES; } catch (e) { return DEFAULT_TOUR_GUIDES; }
+      });
+      const [workshops, setWorkshops] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('sukaregang_workshops_v7')) || DEFAULT_WORKSHOPS; } catch (e) { return DEFAULT_WORKSHOPS; }
+      });
+      const [workshopAdmin, setWorkshopAdmin] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('sukaregang_ws_admin_v7')) || DEFAULT_WORKSHOP_ADMIN; } catch (e) { return DEFAULT_WORKSHOP_ADMIN; }
+      });
+      const [umkmAdmin, setUmkmAdmin] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('sukaregang_umkm_admin_v7')) || DEFAULT_UMKM_ADMIN; } catch (e) { return DEFAULT_UMKM_ADMIN; }
+      });
+      const [destinations] = useState(DEFAULT_DESTINATIONS);
+      const [appContent, setAppContent] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('sukaregang_content_v7')) || DEFAULT_CONTENT; } catch (e) { return DEFAULT_CONTENT; }
+      });
+      const [orders, setOrders] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('sukaregang_orders_v7')) || []; } catch (e) { return []; }
+      });
+      const [membershipRequests, setMembershipRequests] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('sukaregang_members_v7')) || []; } catch (e) { return []; }
+      });
+      const [umkmSubmissions, setUmkmSubmissions] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('sukaregang_umkm_subs_v7')) || []; } catch (e) { return []; }
+      });
+
+      // Modals
+      const [isPromoModalOpen, setIsPromoModalOpen] = useState(false);
+      const [selectedMemberPkg, setSelectedMemberPkg] = useState(MEMBERSHIP_PACKAGES[0]);
+      const [isMembershipModalOpen, setIsMembershipModalOpen] = useState(false);
+      const [isUmkmModalOpen, setIsUmkmModalOpen] = useState(false);
+      const [bookingModal, setBookingModal] = useState(null);
+      const [toastMessage, setToastMessage] = useState(null);
+
+      // Membership Form States (Nama + No WhatsApp + Pilihan 3 Paket)
+      const [memName, setMemName] = useState('');
+      const [memPhone, setMemPhone] = useState('');
+      const [memPayMethod, setMemPayMethod] = useState('QRIS');
+      const [memRef, setMemRef] = useState('');
+      const [memConfirmed, setMemConfirmed] = useState(false);
+
+      // UMKM Partner Form States
+      const [umkmShopName, setUmkmShopName] = useState('');
+      const [umkmOwnerName, setUmkmOwnerName] = useState('');
+      const [umkmPhone, setUmkmPhone] = useState('');
+      const [umkmAddress, setUmkmAddress] = useState('');
+      const [umkmCat, setUmkmCat] = useState('Jaket Kulit');
+      const [umkmProdName, setUmkmProdName] = useState('');
+      const [umkmProdPrice, setUmkmProdPrice] = useState('Rp 850.000');
+      const [umkmShopeeUrl, setUmkmShopeeUrl] = useState('');
+      const [umkmPkgId, setUmkmPkgId] = useState('umkm-reguler');
+      const [umkmPhoto, setUmkmPhoto] = useState('https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80');
+      const [umkmPayMethod, setUmkmPayMethod] = useState('QRIS');
+      const [umkmPayRef, setUmkmPayRef] = useState('');
+      const [umkmConfirmed, setUmkmConfirmed] = useState(false);
+
+      // Auto-open Pop-up Iklan saat masuk Beranda
+      const promoShownRef = useRef(false);
+      useEffect(() => {
+        if (currentRoute === 'beranda' && promoAd.enabled && !promoShownRef.current) {
+          promoShownRef.current = true;
+          setTimeout(() => setIsPromoModalOpen(true), 450);
+        }
+      }, [currentRoute, promoAd.enabled]);
+
+      useEffect(() => { if (currentUser) setMemName(currentUser.name); }, [currentUser]);
+
+      // Persist LocalStorage
+      useEffect(() => { try { localStorage.setItem('sukaregang_admin_pin_v7', adminPin); } catch (e) {} }, [adminPin]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_pay_cfg_v7', JSON.stringify(paymentConfig)); } catch (e) {} }, [paymentConfig]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_promo_v7', JSON.stringify(promoAd)); } catch (e) {} }, [promoAd]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_products_v7', JSON.stringify(products)); } catch (e) {} }, [products]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_guides_v7', JSON.stringify(guides)); } catch (e) {} }, [guides]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_workshops_v7', JSON.stringify(workshops)); } catch (e) {} }, [workshops]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_ws_admin_v7', JSON.stringify(workshopAdmin)); } catch (e) {} }, [workshopAdmin]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_umkm_admin_v7', JSON.stringify(umkmAdmin)); } catch (e) {} }, [umkmAdmin]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_content_v7', JSON.stringify(appContent)); } catch (e) {} }, [appContent]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_orders_v7', JSON.stringify(orders)); } catch (e) {} }, [orders]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_members_v7', JSON.stringify(membershipRequests)); } catch (e) {} }, [membershipRequests]);
+      useEffect(() => { try { localStorage.setItem('sukaregang_umkm_subs_v7', JSON.stringify(umkmSubmissions)); } catch (e) {} }, [umkmSubmissions]);
+
+      const showToast = (msg) => { setToastMessage(msg); setTimeout(() => setToastMessage(null), 3500); };
+
+      const activeMemberPackage = currentUser && membershipRequests.find(
+        m => (m.email === currentUser.email || m.name === currentUser.name) && m.status === 'Aktif (Disetujui)'
+      );
+
+      // BOOKING TOUR GUIDE (TANPA TANDA *)
+      const handleBookTourGuide = (formData) => {
+        const g = formData.guide;
+        const orderId = `TG-${Date.now().toString().slice(-4)}`;
+        const destText = formData.destinationsList.map((d, idx) => `${idx + 1}. ${d}`).join('\n');
+
+        const waMessage = `Halo Kak ${g.name}, saya ingin konfirmasi pemesanan Tour Guide Sukaregang Discovery Garut.\n\n` +
+          `Rincian Pemesanan Tour Guide:\n` +
+          `- Kode Booking: ${orderId}\n` +
+          `- Nama Pemesan: ${formData.name}\n` +
+          `- No. WhatsApp: ${formData.phone}\n` +
+          `- Tour Guide: ${g.name} (${g.phone})\n` +
+          `- Hari & Tanggal: ${formData.day}, ${formData.date}\n` +
+          `- Jam Tour: ${formData.time}\n` +
+          `- Jumlah Peserta: ${formData.pax} Orang\n` +
+          `- Titik Kumpul / Alamat Jemput: ${formData.pickupInfo}\n` +
+          `- Metode Bayar: ${formData.paymentMethod} (Ref: ${formData.paymentRef})\n` +
+          `- Total Biaya: ${formData.totalPrice}\n\n` +
+          `Titik Peta Kunjungan:\n${destText}\n\n` +
+          `Mohon persetujuan Admin. Terima kasih!`;
+
+        const waUrl = `https://wa.me/${g.waNumber}?text=${encodeURIComponent(waMessage)}`;
+
+        setOrders(prev => [{
+          id: orderId, type: 'Tour Guide', customerName: formData.name, customerPhone: formData.phone,
+          itemName: `${g.name} (${g.phone})`, date: `${formData.day}, ${formData.date} (${formData.time})`,
+          pickupInfo: formData.pickupInfo, participants: formData.pax,
+          paymentMethod: formData.paymentMethod, paymentRef: formData.paymentRef,
+          totalPrice: formData.totalPrice, status: 'Menunggu Persetujuan Admin'
+        }, ...prev]);
+
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+        setBookingModal({ title: `Transaksi Dicatat (${g.name})`, code: orderId, recipientName: `WA ${g.name}`, waUrl, details: [{ label: 'Hari & Tanggal', value: `${formData.day}, ${formData.date}` }, { label: 'Tikum / Jemput', value: formData.pickupInfo }, { label: 'Total', value: formData.totalPrice }] });
+      };
+
+      // BOOKING WORKSHOP (TANPA TANDA *)
+      const handleBookWorkshop = (formData) => {
+        const orderId = `WS-${Date.now().toString().slice(-4)}`;
+        const waMessage = `Halo Admin ${workshopAdmin.name}, konfirmasi pendaftaran Workshop / Seminar Sukaregang Discovery.\n\n` +
+          `Rincian Pendaftaran:\n` +
+          `- Kode Booking: ${orderId}\n` +
+          `- Nama Peserta: ${formData.name}\n` +
+          `- No. WhatsApp: ${formData.phone}\n` +
+          `- Acara: ${formData.workshopTitle}\n` +
+          `- Narasumber: ${formData.speaker}\n` +
+          `- Tempat / Aula: ${formData.venue}\n` +
+          `- Tanggal: ${formData.date} (${formData.scheduleInfo})\n` +
+          `- Jumlah Peserta: ${formData.pax} Orang\n` +
+          `- Metode Bayar: ${formData.paymentMethod} (Ref: ${formData.paymentRef})\n` +
+          `- Total Bayar: ${formData.totalPrice}\n\n` +
+          `Mohon dicek & disetujui Admin ${workshopAdmin.name}. Terima kasih!`;
+
+        const waUrl = `https://wa.me/${workshopAdmin.waNumber}?text=${encodeURIComponent(waMessage)}`;
+        setOrders(prev => [{
+          id: orderId, type: 'Workshop / Seminar', customerName: formData.name, customerPhone: formData.phone,
+          itemName: formData.workshopTitle, date: `${formData.date} (${formData.venue})`, participants: formData.pax,
+          paymentMethod: formData.paymentMethod, paymentRef: formData.paymentRef,
+          totalPrice: formData.totalPrice, status: 'Menunggu Persetujuan Admin'
+        }, ...prev]);
+
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+        setBookingModal({ title: 'Pendaftaran Dicatat (Menunggu Verifikasi)', code: orderId, recipientName: `WA Admin ${workshopAdmin.name}`, waUrl, details: [{ label: 'Acara', value: formData.workshopTitle }, { label: 'Tempat', value: formData.venue }, { label: 'Total', value: formData.totalPrice }] });
+      };
+
+      // SUBMIT MEMBERSHIP (3 PAKET: BASIC RP 30.000, ARTISAN RP 99.000, MASTER CRAFTER RP 299.000 + NAMA & WA -> RIFKI)
+      const handleMembershipSubmit = (e) => {
+        e.preventDefault();
+        if (!memName.trim() || !memPhone.trim() || !memRef.trim() || !memConfirmed) {
+          alert(`Transaksi Gagal! Mohon lengkapi Nama, No. WhatsApp, bukti transfer ${selectedMemberPkg.priceLabel} ke ${paymentConfig.accountPhone}, dan centang konfirmasi.`);
+          return;
+        }
+        const memId = `MEM-${Date.now().toString().slice(-4)}`;
+        setMembershipRequests(prev => [{
+          id: memId, name: memName.trim(), email: currentUser?.email || '-', phone: memPhone.trim(),
+          packageName: selectedMemberPkg.name, priceNum: selectedMemberPkg.priceNum,
+          discountPercent: selectedMemberPkg.discountPercent, voucherNominal: selectedMemberPkg.voucherNominal,
+          paymentMethod: memPayMethod, paymentRef: memRef.trim(), status: 'Menunggu Persetujuan Admin'
+        }, ...prev]);
+
+        const waMessage = `Halo Admin ${workshopAdmin.name}, saya ingin konfirmasi pendaftaran Membership Workshop Sukaregang Discovery.\n\n` +
+          `Rincian Pendaftaran Membership:\n` +
+          `- ID Member: ${memId}\n` +
+          `- Nama Lengkap: ${memName.trim()}\n` +
+          `- No. WhatsApp: ${memPhone.trim()}\n` +
+          `- Paket Dipilih: ${selectedMemberPkg.name} (${selectedMemberPkg.priceLabel})\n` +
+          `- Metode Bayar: ${memPayMethod} (Ref: ${memRef.trim()})\n\n` +
+          `Mohon dicek dan diaktifkan Admin ${workshopAdmin.name}. Terima kasih!`;
+
+        window.open(`https://wa.me/${workshopAdmin.waNumber}?text=${encodeURIComponent(waMessage)}`, '_blank', 'noopener,noreferrer');
+        setIsMembershipModalOpen(false);
+        setMemRef(''); setMemConfirmed(false);
+        showToast(`Pendaftaran ${selectedMemberPkg.name} (${selectedMemberPkg.priceLabel}) terkirim ke Admin & WA Rifki!`);
+      };
+
+      // SUBMIT MITRA UMKM (REGULER RP 30.000, TERVERIFIKASI RP 150.000, PRIORITAS RP 350.000 + KOMISI 20% -> WA ALYA)
+      const handleUmkmSubmit = (e) => {
+        e.preventDefault();
+        const pkg = UMKM_PACKAGES.find(p => p.id === umkmPkgId) || UMKM_PACKAGES[0];
+        if (!umkmShopName.trim() || !umkmOwnerName.trim() || !umkmPhone.trim() || !umkmAddress.trim() || !umkmConfirmed || !umkmPayRef.trim()) {
+          alert(`Mohon lengkapi seluruh data toko, transfer biaya paket ${pkg.priceLabel} ke DANA/QRIS ${paymentConfig.accountPhone}, dan isi referensi transfer.`);
+          return;
+        }
+        const subId = `UMKM-${Date.now().toString().slice(-4)}`;
+        const newSub = {
+          id: subId,
+          shopName: umkmShopName.trim(),
+          ownerName: umkmOwnerName.trim(),
+          phone: umkmPhone.trim(),
+          address: umkmAddress.trim(),
+          category: umkmCat,
+          featuredProductName: umkmProdName.trim() || `Produk Kulit Asli ${umkmShopName.trim()}`,
+          featuredProductPrice: umkmProdPrice.trim() || 'Rp 500.000',
+          shopeeUrl: umkmShopeeUrl.trim() || `https://wa.me/${umkmPhone.replace(/[^0-9]/g, '').replace(/^0/, '62')}`,
+          packageName: pkg.name,
+          packagePriceNum: pkg.priceNum,
+          photo: umkmPhoto,
+          paymentMethod: umkmPayMethod,
+          paymentRef: umkmPayRef.trim(),
+          status: 'Menunggu Verifikasi'
+        };
+        setUmkmSubmissions(prev => [newSub, ...prev]);
+
+        const waMessage = `Halo Admin ${umkmAdmin.name}, saya mengajukan Pendaftaran Mitra UMKM Sukaregang Discovery.\n\n` +
+          `Rincian Pendaftaran Mitra UMKM:\n` +
+          `- Kode Pengajuan: ${subId}\n` +
+          `- Nama Toko / Bengkel: ${newSub.shopName}\n` +
+          `- Nama Pemilik: ${newSub.ownerName}\n` +
+          `- No. WhatsApp Toko: ${newSub.phone}\n` +
+          `- Alamat Sukaregang: ${newSub.address}\n` +
+          `- Kategori Produk Utama: ${newSub.category}\n` +
+          `- Pilihan Paket: ${pkg.name} (${pkg.priceLabel})\n` +
+          `- Skema Komisi: Menyetujui Bagi Hasil 20% per Transaksi Berhasil\n` +
+          `- Pembayaran: ${umkmPayMethod} (Ref: ${umkmPayRef.trim()})\n\n` +
+          `Mohon diverifikasi dan ditayangkan di aplikasi. Terima kasih!`;
+
+        window.open(`https://wa.me/${umkmAdmin.waNumber}?text=${encodeURIComponent(waMessage)}`, '_blank', 'noopener,noreferrer');
+        setIsUmkmModalOpen(false);
+        setUmkmShopName(''); setUmkmOwnerName(''); setUmkmPayRef(''); setUmkmConfirmed(false);
+        showToast('Pengajuan Mitra UMKM terkirim ke Dashboard Admin & WA Alya!');
+      };
+
+      const isAppPage = ['beranda', 'sejarah', 'peta', 'workshop', 'tour', 'profil'].includes(currentRoute);
+      const T = TRANSLATIONS[lang];
+
+      return (
+        <div className="min-h-screen w-full bg-[#FAF6F0] text-[#2B1A10] flex flex-col font-sans antialiased relative selection:bg-[#C89656] selection:text-white">
+          <header className="sticky top-0 z-40 bg-[#2B1A10] text-[#FAF6F0] shadow-xl border-b border-[#C89656]/40">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between">
+              <div className="py-2"><BrandLogo size="md" showText={true} lightText={true} onClick={() => setCurrentRoute(currentUser ? 'beranda' : 'landing')} /></div>
+
+              {isAppPage && (
+                <nav className="hidden md:flex items-center space-x-1">
+                  {[
+                    { id: 'beranda', label: T.nav_home, icon: 'home' },
+                    { id: 'sejarah', label: T.nav_history, icon: 'book-open' },
+                    { id: 'peta', label: T.nav_map_shop, icon: 'shopping-bag' },
+                    { id: 'workshop', label: T.nav_workshop, icon: 'hammer' },
+                    { id: 'tour', label: T.nav_guide, icon: 'compass' },
+                    { id: 'profil', label: T.nav_profile, icon: 'user' }
+                  ].map(tab => (
+                    <button key={tab.id} onClick={() => setCurrentRoute(tab.id)} className={`px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 ${currentRoute === tab.id ? 'bg-[#C89656] text-white' : 'text-[#FAF6F0]/80 hover:bg-white/10'}`}>
+                      <Icon name={tab.icon} className="w-4 h-4" />
+                      <span>{tab.label}</span>
+                    </button>
+                  ))}
+                </nav>
+              )}
+
+              <div className="flex items-center space-x-2">
+                <button onClick={() => setLang(l => l === 'id' ? 'en' : 'id')} className="px-2.5 py-1.5 rounded-lg bg-white/10 text-xs font-bold text-[#DFB15B] border border-[#DFB15B]/40">
+                  {lang.toUpperCase()}
+                </button>
+                {isAppPage && currentUser ? (
+                  <div className="flex items-center space-x-2">
+                    <div onClick={() => setCurrentRoute('profil')} className="flex items-center space-x-2 cursor-pointer bg-white/10 p-1.5 rounded-full border border-[#C89656]/40">
+                      <img src={currentUser.avatar} className="w-7 h-7 rounded-full object-cover" />
+                    </div>
+                    {currentUser.role === 'admin' && <button onClick={() => setCurrentRoute('admin_dashboard')} className="px-3 py-1.5 rounded-lg bg-[#DFB15B] text-[#2B1A10] font-bold text-xs">Admin</button>}
+                  </div>
+                ) : (
+                  currentRoute !== 'login' && currentRoute !== 'admin_pin' && (
+                    <button onClick={() => setCurrentRoute('login')} className="px-5 py-2 rounded-xl bg-[#C89656] text-white font-bold text-xs shadow">Login</button>
+                  )
+                )}
+              </div>
+            </div>
+          </header>
+
+          <main className="flex-1 w-full flex flex-col pb-20 md:pb-8">
+            {currentRoute === 'landing' && <LandingPage onNavigate={setCurrentRoute} appContent={appContent} lang={lang} />}
+            {currentRoute === 'login' && (
+              <UserLoginPage
+                lang={lang}
+                onLogin={(user) => {
+                  setCurrentUser(user);
+                  localStorage.setItem('sukaregang_user_session_v7', JSON.stringify(user));
+                  setCurrentRoute('beranda');
+                  showToast(`Selamat datang, ${user.name}!`);
+                }}
+                onNavigate={setCurrentRoute}
+              />
+            )}
+            {currentRoute === 'admin_pin' && (
+              <AdminPinPortal
+                adminPin={adminPin}
+                onSuccess={(admin) => {
+                  setCurrentUser(admin);
+                  localStorage.setItem('sukaregang_user_session_v7', JSON.stringify(admin));
+                  setCurrentRoute('admin_dashboard');
+                  showToast('PIN Valid! Selamat datang di Dashboard Admin.');
+                }}
+                onCancel={() => setCurrentRoute(currentUser ? 'beranda' : 'landing')}
+              />
+            )}
+            {currentRoute === 'admin_dashboard' && (
+              <AdminDashboard
+                orders={orders}
+                onApproveOrder={(id) => { setOrders(prev => prev.map(o => o.id === id ? { ...o, status: 'Disetujui (Pembayaran Masuk)' } : o)); showToast('Pesanan disetujui!'); }}
+                onRejectOrder={(id) => { setOrders(prev => prev.map(o => o.id === id ? { ...o, status: 'Gagal (Pembayaran Belum Masuk)' } : o)); showToast('Pesanan ditolak.'); }}
+                membershipRequests={membershipRequests}
+                onApproveMembership={(id) => { setMembershipRequests(prev => prev.map(m => m.id === id ? { ...m, status: 'Aktif (Disetujui)' } : m)); showToast('Membership disetujui!'); }}
+                onRejectMembership={(id) => { setMembershipRequests(prev => prev.map(m => m.id === id ? { ...m, status: 'Ditolak / Gagal' } : m)); showToast('Membership ditolak.'); }}
+                umkmSubmissions={umkmSubmissions}
+                onApproveAndPublishUmkm={(id) => {
+                  const target = umkmSubmissions.find(u => u.id === id);
+                  if (target) {
+                    setUmkmSubmissions(prev => prev.map(u => u.id === id ? { ...u, status: 'Aktif' } : u));
+                    setProducts(prev => [{
+                      id: `umkm-prod-${Date.now()}`,
+                      name: `${target.shopName} — ${target.featuredProductName}`,
+                      storeName: target.shopName,
+                      category: target.category,
+                      price: target.featuredProductPrice,
+                      material: `Mitra UMKM Sukaregang (${target.packageName})`,
+                      shopeeUrl: target.shopeeUrl,
+                      image: target.photo,
+                      fallbackUrl: getCategoryFallback(target.category)
+                    }, ...prev]);
+                    showToast(`Mitra ${target.shopName} disetujui & produk ditayangkan di Belanja!`);
+                  }
+                }}
+                onRejectUmkm={(id) => { setUmkmSubmissions(prev => prev.map(u => u.id === id ? { ...u, status: 'Ditolak' } : u)); showToast('Pengajuan UMKM ditolak.'); }}
+                promoAd={promoAd}
+                onSavePromoAd={(ad) => { setPromoAd(ad); showToast('Iklan foto diperbarui!'); }}
+                appContent={appContent}
+                onSaveContent={(c) => { setAppContent(c); showToast('Konten disimpan!'); }}
+                products={products}
+                onSaveProduct={(prod, isEdit) => {
+                  if (isEdit) setProducts(prev => prev.map(p => p.id === prod.id ? prod : p));
+                  else setProducts(prev => [prod, ...prev]);
+                  showToast('Produk disimpan!');
+                }}
+                onDeleteProduct={(id) => setProducts(prev => prev.filter(p => p.id !== id))}
+                guides={guides}
+                onSaveGuides={(g) => { setGuides(g); showToast('Tour Guide disimpan!'); }}
+                workshops={workshops}
+                onSaveWorkshops={(w) => { setWorkshops(w); showToast('Workshop disimpan!'); }}
+                workshopAdmin={workshopAdmin}
+                onSaveWorkshopAdmin={(wa) => setWorkshopAdmin(wa)}
+                umkmAdmin={umkmAdmin}
+                onSaveUmkmAdmin={(ua) => setUmkmAdmin(ua)}
+                paymentConfig={paymentConfig}
+                onSavePaymentConfig={(pc) => { setPaymentConfig(pc); showToast('Pengaturan disimpan!'); }}
+                adminPin={adminPin}
+                onSaveAdminPin={(pin) => { setAdminPin(pin); showToast('PIN diubah!'); }}
+                onNavigate={setCurrentRoute}
+                onLogout={() => { localStorage.removeItem('sukaregang_user_session_v7'); setCurrentUser(null); setCurrentRoute('landing'); }}
+              />
+            )}
+            {currentRoute === 'beranda' && currentUser && (
+              <TabBeranda
+                currentUser={currentUser}
+                promoAd={promoAd}
+                lang={lang}
+                onToggleLang={() => setLang(l => l === 'id' ? 'en' : 'id')}
+                activeMemberPackage={activeMemberPackage}
+                onOpenPromoModal={() => setIsPromoModalOpen(true)}
+                onOpenMembershipModal={(pkg) => { setSelectedMemberPkg(pkg || MEMBERSHIP_PACKAGES[0]); setIsMembershipModalOpen(true); }}
+                onOpenUmkmModal={() => setIsUmkmModalOpen(true)}
+                onNavigate={setCurrentRoute}
+              />
+            )}
+            {currentRoute === 'sejarah' && <TabSejarah appContent={appContent} lang={lang} onToggleLang={() => setLang(l => l === 'id' ? 'en' : 'id')} />}
+            {currentRoute === 'peta' && <TabPetaDanBelanja products={products} destinations={destinations} onOpenUmkmModal={() => setIsUmkmModalOpen(true)} lang={lang} />}
+            {currentRoute === 'workshop' && currentUser && (
+              <TabWorkshop
+                currentUser={currentUser} workshops={workshops} workshopAdmin={workshopAdmin}
+                paymentConfig={paymentConfig} activeMemberPackage={activeMemberPackage}
+                onOpenMembershipModal={(pkg) => { setSelectedMemberPkg(pkg || MEMBERSHIP_PACKAGES[0]); setIsMembershipModalOpen(true); }}
+                onBookWorkshop={handleBookWorkshop} lang={lang}
+              />
+            )}
+            {currentRoute === 'tour' && currentUser && (
+              <TabTourGuide currentUser={currentUser} guides={guides} destinations={destinations} paymentConfig={paymentConfig} onBookTourGuide={handleBookTourGuide} lang={lang} />
+            )}
+            {currentRoute === 'profil' && currentUser && (
+              <TabProfil
+                currentUser={currentUser} onUpdateUser={u => { setCurrentUser(u); localStorage.setItem('sukaregang_user_session_v7', JSON.stringify(u)); }}
+                orders={orders} activeMemberPackage={activeMemberPackage}
+                onOpenMembershipModal={(pkg) => { setSelectedMemberPkg(pkg || MEMBERSHIP_PACKAGES[0]); setIsMembershipModalOpen(true); }}
+                onLogout={() => { localStorage.removeItem('sukaregang_user_session_v7'); setCurrentUser(null); setCurrentRoute('landing'); }}
+              />
+            )}
+          </main>
+
+          {/* Mobile Bottom Nav */}
+          {isAppPage && (
+            <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#2B1A10] border-t border-[#C89656]/50 px-2 py-1.5 flex justify-around items-center">
+              {[
+                { id: 'beranda', label: T.nav_home, icon: 'home' },
+                { id: 'sejarah', label: 'Sejarah', icon: 'book-open' },
+                { id: 'peta', label: 'Toko', icon: 'shopping-bag' },
+                { id: 'workshop', label: 'Workshop', icon: 'hammer' },
+                { id: 'tour', label: 'Guide', icon: 'compass' },
+                { id: 'profil', label: 'Profil', icon: 'user' }
+              ].map(tab => (
+                <button key={tab.id} onClick={() => setCurrentRoute(tab.id)} className={`flex flex-col items-center py-1 px-2 rounded-xl ${currentRoute === tab.id ? 'text-[#DFB15B] font-bold' : 'text-[#FAF6F0]/70'}`}>
+                  <Icon name={tab.icon} className="w-5 h-5" />
+                  <span className="text-[10px] mt-0.5">{tab.label}</span>
+                </button>
+              ))}
+            </nav>
+          )}
+
+          {/* POP-UP IKLAN BERBASIS FOTO (PRODUK, WORKSHOP, PROMO, TOUR GUIDE) */}
+          {isPromoModalOpen && (
+            <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
+              <div className="bg-[#FFFDF9] rounded-3xl max-w-2xl w-full overflow-hidden border-2 border-[#DFB15B] shadow-2xl max-h-[92vh] overflow-y-auto">
+                <div className="relative h-48 sm:h-56">
+                  <img src={promoAd.heroPhoto} alt="Banner Promo" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#2B1A10] via-[#2B1A10]/60 to-transparent flex flex-col justify-end p-5 text-white">
+                    <button onClick={() => setIsPromoModalOpen(false)} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 text-white text-xs font-bold">✕</button>
+                    <span className="w-max px-3 py-1 rounded-full bg-[#DFB15B] text-[#2B1A10] text-[10px] font-black uppercase mb-1">{promoAd.badge}</span>
+                    <h2 className="font-serif text-xl sm:text-2xl font-bold">{promoAd.title}</h2>
+                  </div>
+                </div>
+
+                <div className="p-5 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div onClick={() => { setIsPromoModalOpen(false); setCurrentRoute('peta'); }} className="cursor-pointer rounded-2xl overflow-hidden bg-[#FAF6F0] border border-[#C89656]/40 hover:shadow">
+                      <img src={promoAd.productPhoto} alt="Produk" className="w-full h-28 object-cover" />
+                      <div className="p-2.5"><h4 className="font-bold text-[#6B3E26]">{promoAd.productAdTitle}</h4><p className="text-[10px] text-gray-600">{promoAd.productAdDesc}</p></div>
+                    </div>
+                    <div onClick={() => { setIsPromoModalOpen(false); setCurrentRoute('workshop'); }} className="cursor-pointer rounded-2xl overflow-hidden bg-[#FAF6F0] border border-[#C89656]/40 hover:shadow">
+                      <img src={promoAd.workshopPhoto} alt="Workshop" className="w-full h-28 object-cover" />
+                      <div className="p-2.5"><h4 className="font-bold text-[#6B3E26]">{promoAd.workshopAdTitle}</h4><p className="text-[10px] text-gray-600">{promoAd.workshopAdDesc}</p></div>
+                    </div>
+                    <div onClick={() => { setIsPromoModalOpen(false); setCurrentRoute('tour'); }} className="cursor-pointer rounded-2xl overflow-hidden bg-[#FAF6F0] border border-[#C89656]/40 hover:shadow">
+                      <img src={promoAd.guidePhoto} alt="Tour Guide" className="w-full h-28 object-cover" />
+                      <div className="p-2.5"><h4 className="font-bold text-[#6B3E26]">{promoAd.guideAdTitle}</h4><p className="text-[10px] text-gray-600">{promoAd.guideAdDesc}</p></div>
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <button onClick={() => { setIsPromoModalOpen(false); setCurrentRoute('workshop'); }} className="flex-1 py-3 rounded-xl bg-[#6B3E26] text-white font-bold text-xs">{promoAd.ctaText}</button>
+                    <button onClick={() => setIsPromoModalOpen(false)} className="px-5 py-3 rounded-xl bg-gray-100 text-gray-700 font-bold text-xs">Tutup</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL PENDAFTARAN MEMBERSHIP WORKSHOP (NAMA, WA & PILIHAN 3 PAKET: 30RB, 99RB, 299RB -> WA RIFKI) */}
+          {isMembershipModalOpen && currentUser && (
+            <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
+              <div className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 border-2 border-[#DFB15B] shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+                <div className="flex justify-between items-center border-b pb-2">
+                  <h3 className="font-serif text-lg font-bold text-[#2B1A10]">Daftar Membership Workshop</h3>
+                  <button onClick={() => setIsMembershipModalOpen(false)} className="font-bold">✕</button>
+                </div>
+
+                <form onSubmit={handleMembershipSubmit} className="space-y-3">
+                  <div>
+                    <label className="block font-bold mb-1">Pilih Paket Membership</label>
+                    <select
+                      value={selectedMemberPkg.id}
+                      onChange={e => setSelectedMemberPkg(MEMBERSHIP_PACKAGES.find(p => p.id === e.target.value) || MEMBERSHIP_PACKAGES[0])}
+                      className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border font-bold"
+                    >
+                      {MEMBERSHIP_PACKAGES.map(p => <option key={p.id} value={p.id}>{p.name} — {p.priceLabel} ({p.period})</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-bold mb-1">Nama Lengkap Pendaftar</label>
+                    <input type="text" required value={memName} onChange={e => setMemName(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  </div>
+                  <div>
+                    <label className="block font-bold mb-1">Nomor WhatsApp Aktif</label>
+                    <input type="tel" required value={memPhone} onChange={e => setMemPhone(e.target.value)} placeholder="08..." className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  </div>
+                  <div className="flex space-x-2">
+                    {['QRIS', 'Transfer DANA'].map(m => <button key={m} type="button" onClick={() => setMemPayMethod(m)} className={`flex-1 py-2 rounded-xl font-bold border ${memPayMethod === m ? 'bg-[#6B3E26] text-white' : 'bg-white'}`}>{m}</button>)}
+                  </div>
+                  {memPayMethod === 'QRIS' ? <QrisPaymentCard amountText={selectedMemberPkg.priceLabel} accountPhone={paymentConfig.accountPhone} /> : <div className="p-3 bg-white border rounded-xl text-center font-bold text-blue-700">DANA: {paymentConfig.accountPhone} ({selectedMemberPkg.priceLabel})</div>}
+                  <input type="text" required value={memRef} onChange={e => setMemRef(e.target.value)} placeholder="No. Referensi / Nama Pengirim Transfer" className="w-full p-2.5 rounded-xl bg-white border" />
+                  <label className="flex items-start space-x-2 font-bold text-[#6B3E26]"><input type="checkbox" checked={memConfirmed} onChange={e => setMemConfirmed(e.target.checked)} className="mt-0.5" /><span>Saya sudah mentransfer {selectedMemberPkg.priceLabel} & kirim konfirmasi ke WA {workshopAdmin.name}.</span></label>
+                  <button type="submit" className="w-full py-3 rounded-xl bg-[#6B3E26] text-white font-bold">Daftar Membership & Konfirmasi WA {workshopAdmin.name}</button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL PENDAFTARAN MITRA UMKM SUKAREGANG DISCOVERY */}
+          {isUmkmModalOpen && (
+            <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
+              <div className="bg-[#FFFDF9] rounded-3xl max-w-2xl w-full p-6 sm:p-8 border-2 border-[#DFB15B] shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto text-xs">
+                <div className="flex justify-between items-start border-b pb-3">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase text-[#C89656]">Skema Bagi Hasil Transparan 20% per Transaksi</span>
+                    <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#2B1A10]">Pendaftaran Mitra UMKM Sukaregang Discovery</h2>
+                  </div>
+                  <button onClick={() => setIsUmkmModalOpen(false)} className="font-bold text-sm">✕</button>
+                </div>
+
+                {/* Pilihan 3 Paket Kemitraan */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {UMKM_PACKAGES.map(pkg => (
+                    <div key={pkg.id} onClick={() => setUmkmPkgId(pkg.id)} className={`p-3.5 rounded-2xl border-2 cursor-pointer space-y-1.5 ${umkmPkgId === pkg.id ? 'bg-amber-50 border-[#6B3E26] shadow' : 'bg-[#FAF6F0] border-gray-200'}`}>
+                      <div className="font-bold text-[#2B1A10]">{pkg.name}</div>
+                      <div className="font-black text-base text-[#6B3E26]">{pkg.priceLabel}</div>
+                      <div className="text-[10px] font-bold text-green-700">{pkg.commissionText}</div>
+                      <ul className="text-[10px] text-gray-600 space-y-0.5 pt-1">{pkg.benefits.map((b, i) => <li key={i}>• {b}</li>)}</ul>
+                    </div>
+                  ))}
+                </div>
+
+                <form onSubmit={handleUmkmSubmit} className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input type="text" required placeholder="Nama Toko / Bengkel Pengrajin Kulit" value={umkmShopName} onChange={e => setUmkmShopName(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                    <input type="text" required placeholder="Nama Pemilik / Penanggung Jawab" value={umkmOwnerName} onChange={e => setUmkmOwnerName(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                    <input type="tel" required placeholder="Nomor WhatsApp Aktif Toko" value={umkmPhone} onChange={e => setUmkmPhone(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                    <select value={umkmCat} onChange={e => setUmkmCat(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border font-bold">
+                      <option value="Jaket Kulit">Jaket Kulit</option>
+                      <option value="Sepatu & Sandal Kulit">Sepatu & Sandal Kulit</option>
+                      <option value="Tas & Dompet">Tas & Dompet</option>
+                      <option value="Pabrik Penyamakan">Pabrik Penyamakan</option>
+                    </select>
+                  </div>
+                  <input type="text" required placeholder="Alamat Lengkap di Kawasan Sukaregang, Garut" value={umkmAddress} onChange={e => setUmkmAddress(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input type="text" placeholder="Nama Produk Unggulan yang Ditayangkan" value={umkmProdName} onChange={e => setUmkmProdName(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                    <input type="text" placeholder="Harga Produk (Contoh: Rp 850.000)" value={umkmProdPrice} onChange={e => setUmkmProdPrice(e.target.value)} className="p-2.5 rounded-xl bg-[#FAF6F0] border" />
+                  </div>
+                  <input type="url" placeholder="Link Toko Online / Shopee (Opsional)" value={umkmShopeeUrl} onChange={e => setUmkmShopeeUrl(e.target.value)} className="w-full p-2.5 rounded-xl bg-[#FAF6F0] border" />
+
+                  <div className="p-3 bg-[#FAF6F0] rounded-xl border flex items-center space-x-3">
+                    <img src={umkmPhoto} className="w-14 h-14 rounded-lg object-cover border" />
+                    <div className="flex-1">
+                      <label className="block font-bold mb-1">Upload Foto Produk / Toko</label>
+                      <input type="file" accept="image/*" onChange={e => { const f = e.target.files[0]; if (f) { const r = new FileReader(); r.onloadend = () => setUmkmPhoto(r.result); r.readAsDataURL(f); } }} />
+                    </div>
+                  </div>
+
+                  {/* Pembayaran Biaya Paket Pendaftaran UMKM (QRIS / DANA) */}
+                  <div className="p-4 rounded-2xl bg-[#FAF6F0] border space-y-3">
+                    <div className="font-bold text-[#6B3E26]">Pembayaran Biaya Paket Pendaftaran ({(UMKM_PACKAGES.find(p => p.id === umkmPkgId) || UMKM_PACKAGES[0]).priceLabel}):</div>
+                    <div className="flex space-x-2">
+                      {['QRIS', 'Transfer DANA'].map(m => <button key={m} type="button" onClick={() => setUmkmPayMethod(m)} className={`flex-1 py-2 rounded-xl font-bold border ${umkmPayMethod === m ? 'bg-[#6B3E26] text-white' : 'bg-white'}`}>{m}</button>)}
+                    </div>
+                    {umkmPayMethod === 'QRIS' ? <QrisPaymentCard amountText={(UMKM_PACKAGES.find(p => p.id === umkmPkgId) || UMKM_PACKAGES[0]).priceLabel} accountPhone={paymentConfig.accountPhone} /> : <div className="p-2.5 bg-white border rounded-xl text-center font-bold text-blue-700">DANA: {paymentConfig.accountPhone}</div>}
+                    <input type="text" required placeholder="No. Referensi / Nama Pengirim Transfer" value={umkmPayRef} onChange={e => setUmkmPayRef(e.target.value)} className="w-full p-2.5 rounded-xl bg-white border" />
+                    <label className="flex items-start space-x-2 font-bold text-[#6B3E26]"><input type="checkbox" checked={umkmConfirmed} onChange={e => setUmkmConfirmed(e.target.checked)} className="mt-0.5" /><span>Saya telah mentransfer biaya pendaftaran & menyetujui skema bagi hasil komisi 20% per transaksi berhasil.</span></label>
+                  </div>
+
+                  <button type="submit" className="w-full py-3.5 rounded-xl bg-[#6B3E26] hover:bg-[#2B1A10] text-white font-bold text-sm shadow">
+                    Ajukan Pendaftaran UMKM (Kirim ke Admin & WA {umkmAdmin.name})
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {bookingModal && (
+            <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+              <div className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 border-stitched shadow-2xl space-y-4 text-xs">
+                <h3 className="font-serif text-xl font-bold text-center">{bookingModal.title}</h3>
+                <div className="p-3 bg-[#FAF6F0] rounded-xl space-y-1 border">
+                  <div><strong>Kode Booking:</strong> {bookingModal.code}</div>
+                  {bookingModal.details.map((d, i) => <div key={i}><strong>{d.label}:</strong> {d.value}</div>)}
+                </div>
+                <a href={bookingModal.waUrl} target="_blank" rel="noopener noreferrer" className="w-full py-3 rounded-xl bg-green-600 text-white font-bold block text-center">Buka WhatsApp ({bookingModal.recipientName})</a>
+                <button onClick={() => setBookingModal(null)} className="w-full py-2.5 rounded-xl bg-gray-100 font-bold">Tutup</button>
+              </div>
+            </div>
+          )}
+
+          {toastMessage && <div className="fixed top-24 right-5 z-50 bg-[#2B1A10] text-[#DFB15B] border border-[#DFB15B] px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold">{toastMessage}</div>}
+        </div>
+      );
+    }
+
+    class ErrorBoundary extends React.Component {
+      constructor(props) { super(props); this.state = { hasError: false, error: null }; }
+      static getDerivedStateFromError(error) { return { hasError: true, error }; }
+      render() {
+        if (this.state.hasError) {
+          return (
+            <div className="min-h-screen bg-[#FAF6F0] flex flex-col items-center justify-center p-6 text-center">
+              <BrandLogo size="lg" />
+              <div className="mt-4 p-6 rounded-2xl bg-white border-2 border-[#C89656] shadow-xl max-w-md w-full space-y-4">
+                <p className="font-bold text-sm text-[#6B3E26]">Terjadi Gangguan Sementara</p>
+                <p className="text-xs text-gray-600">{this.state.error?.message}</p>
+                <button onClick={() => { localStorage.clear(); window.location.reload(); }} className="w-full py-3 rounded-xl bg-[#6B3E26] text-white font-bold text-xs">Segarkan Aplikasi</button>
+              </div>
+            </div>
+          );
+        }
+        return this.props.children;
+      }
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<ErrorBoundary><App /></ErrorBoundary>);
+  </script>
+</body>
+</html>
